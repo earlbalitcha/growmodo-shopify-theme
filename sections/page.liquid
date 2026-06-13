@@ -1,0 +1,260 @@
+{% comment %}
+  This section is used in the page template to render store pages like About us
+  or Contact us.
+
+  https://shopify.dev/docs/storefronts/themes/architecture/templates/page
+{% endcomment %}
+
+{% liquid
+  assign page_kind = 'default'
+  if page.handle == 'contact' or page.handle == 'contact-us'
+    assign page_kind = 'contact'
+  elsif page.handle contains 'about' or page.handle == 'our-story' or page.handle == 'company' or page.handle == 'meet-the-team' or page.handle == 'our-company'
+    assign page_kind = 'about'
+  endif
+%}
+
+<div class="shopco-page-shell full-width{% if page_kind == 'about' %} shopco-page-shell--about{% endif %}">
+  <div class="shopco-page-shell__inner">
+    {% if page_kind == 'contact' or page_kind == 'about' %}
+      {% render 'shopco-breadcrumbs', end_title: page.title %}
+    {% endif %}
+
+    <h1 class="shopco-page-shell__title shopco-display-heading">{{ page.title | escape }}</h1>
+
+    {% if page_kind == 'contact' %}
+      {% if page.content != blank %}
+        <div class="shopco-page-shell__body rte shopco-page__rte-above-form">{{ page.content }}</div>
+      {% endif %}
+
+      <p class="shopco-page-shell__lede shopco-page-contact__intro">{{ 'page.contact.intro' | t }}</p>
+
+      {% render 'shopco-contact-form' %}
+
+      {% if shop.email != blank %}
+        <p class="shopco-page-shell__lede shopco-page-contact__email">{{ 'page.contact.email_us' | t: email: shop.email }}</p>
+      {% endif %}
+
+      <div class="shopco-page-shell__actions shopco-page-contact__after">
+        <a class="shopco-page-shell__btn shopco-page-shell__btn--ghost" href="{{ routes.search_url }}">
+          {{- 'page.contact.search_store' | t -}}
+        </a>
+        <a class="shopco-page-shell__btn shopco-page-shell__btn--ghost" href="{{ routes.all_products_collection_url }}">
+          {{- 'page.continue_shopping' | t -}}
+        </a>
+      </div>
+
+    {% elsif page_kind == 'about' %}
+      {% if page.content != blank %}
+        <p class="shopco-page-shell__lede shopco-page-about__intro">{{ 'page.about.intro' | t }}</p>
+        <div class="shopco-page-shell__body rte shopco-page-about__content">{{ page.content }}</div>
+
+        <ul class="shopco-about-highlights" role="list">
+          <li class="shopco-about-highlights__item">
+            <span class="shopco-about-highlights__label">{{ 'page.about.highlight_1_label' | t }}</span>
+            <span class="shopco-about-highlights__text">{{ 'page.about.highlight_1_text' | t }}</span>
+          </li>
+          <li class="shopco-about-highlights__item">
+            <span class="shopco-about-highlights__label">{{ 'page.about.highlight_2_label' | t }}</span>
+            <span class="shopco-about-highlights__text">{{ 'page.about.highlight_2_text' | t }}</span>
+          </li>
+          <li class="shopco-about-highlights__item">
+            <span class="shopco-about-highlights__label">{{ 'page.about.highlight_3_label' | t }}</span>
+            <span class="shopco-about-highlights__text">{{ 'page.about.highlight_3_text' | t }}</span>
+          </li>
+        </ul>
+
+        <div class="shopco-page-shell__actions shopco-page-about__cta">
+          <a class="shopco-page-shell__btn" href="{{ routes.all_products_collection_url }}">
+            {{- 'page.about.shop_cta' | t -}}
+          </a>
+          {% if pages.contact %}
+            <a class="shopco-page-shell__btn shopco-page-shell__btn--ghost" href="{{ pages.contact.url }}">
+              {{- 'page.about.contact_cta' | t -}}
+            </a>
+          {% endif %}
+        </div>
+      {% else %}
+        <p class="shopco-page-shell__lede">{{ 'page.about.fallback_intro' | t }}</p>
+
+        <ul class="shopco-about-fallback" role="list">
+          <li class="shopco-about-fallback__card">
+            <p class="shopco-about-fallback__card-title">{{ 'page.about.card_1_title' | t }}</p>
+            <p class="shopco-about-fallback__card-body">{{ 'page.about.card_1_body' | t }}</p>
+          </li>
+          <li class="shopco-about-fallback__card">
+            <p class="shopco-about-fallback__card-title">{{ 'page.about.card_2_title' | t }}</p>
+            <p class="shopco-about-fallback__card-body">{{ 'page.about.card_2_body' | t }}</p>
+          </li>
+          <li class="shopco-about-fallback__card">
+            <p class="shopco-about-fallback__card-title">{{ 'page.about.card_3_title' | t }}</p>
+            <p class="shopco-about-fallback__card-body">{{ 'page.about.card_3_body' | t }}</p>
+          </li>
+        </ul>
+
+        <div class="shopco-page-shell__actions">
+          <a class="shopco-page-shell__btn" href="{{ routes.all_products_collection_url }}">
+            {{- 'page.about.shop_cta' | t -}}
+          </a>
+          {% if pages.contact %}
+            <a class="shopco-page-shell__btn shopco-page-shell__btn--ghost" href="{{ pages.contact.url }}">
+              {{- 'page.about.contact_cta' | t -}}
+            </a>
+          {% endif %}
+        </div>
+
+        <p class="shopco-page-shell__lede shopco-about-fallback__hint">{{ 'page.about.editor_hint' | t }}</p>
+      {% endif %}
+
+    {% else %}
+      {% if page.content != blank %}
+        <div class="shopco-page-shell__body rte">{{ page.content }}</div>
+      {% else %}
+        <p class="shopco-page-shell__lede">{{ 'page.empty_content' | t }}</p>
+        <div class="shopco-page-shell__actions">
+          <a class="shopco-page-shell__btn" href="{{ routes.all_products_collection_url }}">
+            {{- 'page.continue_shopping' | t -}}
+          </a>
+          {% if pages.contact %}
+            <a class="shopco-page-shell__btn shopco-page-shell__btn--ghost" href="{{ pages.contact.url }}">
+              {{- 'page.empty_contact_cta' | t -}}
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+
+{% stylesheet %}
+  .shopco-page-shell--about {
+    background: linear-gradient(180deg, #f2f0f1 0%, #ffffff 12rem);
+    padding-bottom: clamp(2.5rem, 5vw, 3.5rem);
+  }
+
+  .shopco-page-about__intro {
+    margin-bottom: 1rem;
+    max-width: 42rem;
+  }
+
+  .shopco-page-about__content {
+    max-width: 48rem;
+  }
+
+  .shopco-about-highlights {
+    list-style: none;
+    margin: 1.75rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.85rem;
+    grid-template-columns: 1fr;
+    max-width: 48rem;
+  }
+
+  @media (min-width: 750px) {
+    .shopco-about-highlights {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+  }
+
+  .shopco-about-highlights__item {
+    border-radius: 1rem;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    background: #f7f7f7;
+    padding: 1rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .shopco-about-highlights__label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #000000;
+  }
+
+  .shopco-about-highlights__text {
+    font-size: 0.92rem;
+    line-height: 1.45;
+    color: #444444;
+  }
+
+  .shopco-page-about__cta {
+    margin-top: 1.75rem;
+  }
+
+  .shopco-page__rte-above-form {
+    margin-bottom: 1.25rem;
+  }
+
+  .shopco-page-contact__email {
+    margin-top: 1.25rem;
+    margin-bottom: 0;
+    font-size: 0.95rem;
+  }
+
+  .shopco-page-contact__intro {
+    margin-bottom: 0.5rem;
+  }
+
+  .shopco-page-contact__after {
+    margin-top: 1.75rem;
+  }
+
+  .shopco-about-fallback {
+    list-style: none;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 750px) {
+    .shopco-about-fallback {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+  }
+
+  .shopco-about-fallback__card {
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 1.1rem;
+    padding: 1.15rem 1.2rem 1.25rem;
+    background: #fafafa;
+  }
+
+  .shopco-about-fallback__card-title {
+    margin: 0 0 0.45rem;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #000000;
+  }
+
+  .shopco-about-fallback__card-body {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: #555555;
+  }
+
+  .shopco-about-fallback__hint {
+    margin-top: 1.75rem;
+    font-size: 0.9rem;
+    color: #888888;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.page",
+  "tag": "section",
+  "class": "shopco-page-shell-section",
+  "settings": []
+}
+{% endschema %}

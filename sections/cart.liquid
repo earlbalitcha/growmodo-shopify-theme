@@ -1,0 +1,471 @@
+{% if cart.item_count == 0 %}
+  <div class="shopco-cart shopco-cart--empty full-width" data-shopco-cart-page>
+    <div class="shopco-cart__inner">
+      <h1 class="shopco-cart__title shopco-display-heading">{{ 'sections.shopco_cart.title' | t }}</h1>
+      <p class="shopco-cart__empty-text">{{ 'sections.shopco_cart.empty' | t }}</p>
+      <a class="shopco-cart__continue" href="{{ routes.all_products_collection_url }}">
+        {{ 'sections.shopco_cart.continue_shopping' | t }}
+      </a>
+    </div>
+  </div>
+{% else %}
+  <div class="shopco-cart shopco-cart--has-items full-width" data-shopco-cart-page>
+    <div class="shopco-cart__inner">
+      <h1 class="shopco-cart__title shopco-display-heading">{{ 'sections.shopco_cart.title' | t }}</h1>
+
+      {% form 'cart', cart, class: 'shopco-cart__form' %}
+        <div class="shopco-cart__layout">
+          <div class="shopco-cart__col shopco-cart__col--lines">
+            <ul class="shopco-cart__lines" role="list">
+              {% for item in cart.items %}
+                <li class="shopco-cart__line">
+                  <a class="shopco-cart__thumb-link" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
+                    {% if item.image %}
+                      {{
+                        item.image
+                        | image_url: width: 220
+                        | image_tag: loading: 'lazy', class: 'shopco-cart__thumb', alt: item.image.alt | default: item.product.title
+                      }}
+                    {% else %}
+                      {{ 'product-apparel-2' | placeholder_svg_tag: class: 'shopco-cart__thumb shopco-cart__thumb--placeholder' }}
+                    {% endif %}
+                  </a>
+
+                  <div class="shopco-cart__line-body">
+                    <div class="shopco-cart__line-top">
+                      <a class="shopco-cart__product-title" href="{{ item.url }}">{{ item.product.title | escape }}</a>
+                      {% unless item.product.has_only_default_variant %}
+                        <p class="shopco-cart__variant">{{ item.variant.title | escape }}</p>
+                      {% endunless %}
+                      <a class="shopco-cart__remove" href="{{ item.url_to_remove }}">{{ 'sections.shopco_cart.remove' | t }}</a>
+                    </div>
+                    <div class="shopco-cart__line-bottom">
+                      <label class="visually-hidden" for="qty-{{ forloop.index }}">{{ 'sections.shopco_cart.quantity_label' | t }}</label>
+                      <div class="shopco-cart__qty">
+                        <input
+                          class="shopco-cart__qty-input"
+                          type="number"
+                          name="updates[]"
+                          id="qty-{{ forloop.index }}"
+                          value="{{ item.quantity }}"
+                          min="0"
+                          aria-label="{{ 'sections.shopco_cart.quantity_label' | t }}"
+                          data-shopco-line-qty
+                          data-line-key="{{ item.key }}"
+                        >
+                      </div>
+                      <p class="shopco-cart__line-price" data-shopco-line-price>{{ item.final_line_price | money }}</p>
+                    </div>
+                  </div>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+
+          <aside class="shopco-cart__col shopco-cart__col--summary" aria-label="{{ 'sections.shopco_cart.summary_aria' | t }}">
+            <div class="shopco-cart__summary-card">
+              <h2 class="shopco-cart__summary-heading">{{ 'sections.shopco_cart.summary_heading' | t }}</h2>
+
+              <div class="shopco-cart__subtotal-row">
+                <span class="shopco-cart__subtotal-label">{{ 'sections.shopco_cart.subtotal' | t }}</span>
+                <span class="shopco-cart__subtotal-value" data-shopco-cart-subtotal>{{ cart.total_price | money }}</span>
+              </div>
+
+              <p class="shopco-cart__summary-note">{{ 'sections.shopco_cart.summary_note' | t }}</p>
+
+              <div class="shopco-cart__summary-actions">
+                <button type="submit" class="shopco-cart__update" name="update">
+                  {{ 'sections.shopco_cart.update' | t }}
+                </button>
+
+                <button type="submit" class="shopco-cart__checkout" name="checkout">
+                  {{ 'sections.shopco_cart.checkout' | t }}
+                </button>
+
+                <div class="shopco-cart__dynamic">
+                  {{ form | payment_button }}
+                </div>
+
+                <a class="shopco-cart__continue shopco-cart__continue--text" href="{{ routes.all_products_collection_url }}">
+                  {{ 'sections.shopco_cart.continue_shopping' | t }}
+                </a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      {% endform %}
+    </div>
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  .shopco-cart .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .shopco-cart {
+    padding-block: clamp(1.5rem, 4vw, 3rem);
+    background: #ffffff;
+  }
+
+  /**
+   * Extra bottom space so the sticky order summary stays clear of the footer
+   * newsletter band ("Stay up to date…") and is not clipped when scrolling.
+   */
+  .shopco-cart--has-items {
+    min-height: min(88vh, 56rem);
+    padding-bottom: clamp(8rem, 22vh, 18rem);
+  }
+
+  @media (min-width: 990px) {
+    .shopco-cart--has-items {
+      min-height: min(90vh, 58rem);
+      padding-bottom: clamp(10rem, 26vh, 22rem);
+    }
+  }
+
+  .shopco-cart__inner {
+    max-width: var(--page-width, 90rem);
+    margin-inline: auto;
+    padding-inline: var(--page-margin, 1.25rem);
+  }
+
+  .shopco-cart__title {
+    margin: 0 0 clamp(1.25rem, 3vw, 2rem);
+    font-size: clamp(2rem, 4.5vw, 2.75rem);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #000000;
+  }
+
+  .shopco-cart--empty .shopco-cart__title {
+    margin-bottom: 0.75rem;
+  }
+
+  .shopco-cart__empty-text {
+    margin: 0 0 1.5rem;
+    font-size: 1.05rem;
+    color: #666666;
+    max-width: 32rem;
+  }
+
+  .shopco-cart__layout {
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 2.25rem);
+    align-items: start;
+  }
+
+  @media (min-width: 990px) {
+    .shopco-cart__layout {
+      grid-template-columns: minmax(0, 1fr) minmax(17.5rem, 22rem);
+      column-gap: clamp(1.5rem, 3vw, 2.5rem);
+    }
+  }
+
+  .shopco-cart__col--lines {
+    min-width: 0;
+  }
+
+  .shopco-cart__col--summary {
+    min-width: 0;
+  }
+
+  @media (min-width: 990px) {
+    .shopco-cart__col--summary {
+      position: sticky;
+      top: calc(1.25rem + var(--header-offset, 0px));
+      align-self: start;
+      max-height: calc(100vh - 6rem - var(--header-offset, 0px));
+      overflow-y: auto;
+    }
+  }
+
+  .shopco-cart__summary-card {
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 1.25rem;
+    padding: clamp(1.15rem, 2.5vw, 1.5rem);
+    background: #fafafa;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .shopco-cart__summary-heading {
+    margin: 0;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #000000;
+  }
+
+  .shopco-cart__summary-note {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: #666666;
+  }
+
+  .shopco-cart__summary-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .shopco-cart__summary-actions .shopco-cart__update {
+    text-align: center;
+  }
+
+  .shopco-cart__lines {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .shopco-cart__line {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 1.15rem;
+    background: #fafafa;
+  }
+
+  @media (min-width: 750px) {
+    .shopco-cart__line {
+      grid-template-columns: 6.5rem minmax(0, 1fr);
+      padding: 1.15rem 1.25rem;
+    }
+  }
+
+  .shopco-cart__thumb-link {
+    display: block;
+    border-radius: 0.85rem;
+    overflow: hidden;
+    background: #f0f0f0;
+    aspect-ratio: 1 / 1;
+  }
+
+  .shopco-cart__thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .shopco-cart__thumb--placeholder {
+    width: 70%;
+    height: auto;
+    margin: 15%;
+    opacity: 0.35;
+  }
+
+  .shopco-cart__line-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .shopco-cart__line-top {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    align-items: flex-start;
+  }
+
+  .shopco-cart__product-title {
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: #000000;
+    text-decoration: none;
+  }
+
+  .shopco-cart__product-title:hover {
+    text-decoration: underline;
+  }
+
+  .shopco-cart__variant {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #666666;
+  }
+
+  .shopco-cart__remove {
+    margin-top: 0.25rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #000000;
+    text-decoration: underline;
+  }
+
+  .shopco-cart__line-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .shopco-cart__qty {
+    display: inline-flex;
+    align-items: center;
+    background: #f0f0f0;
+    border-radius: 999px;
+    padding: 0.2rem 0.5rem;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+  }
+
+  .shopco-cart__qty-input {
+    width: 3.25rem;
+    text-align: center;
+    border: none;
+    background: transparent;
+    font-weight: 600;
+    font-size: 1rem;
+    padding: 0.35rem 0;
+    -moz-appearance: textfield;
+  }
+
+  .shopco-cart__qty-input::-webkit-outer-spin-button,
+  .shopco-cart__qty-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .shopco-cart__line-price {
+    margin: 0;
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: #000000;
+  }
+
+  .shopco-cart__update {
+    align-self: stretch;
+    width: 100%;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    background: #ffffff;
+    padding: 0.65rem 1.35rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+
+  .shopco-cart__subtotal-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    font-size: 1.05rem;
+  }
+
+  .shopco-cart__subtotal-label {
+    font-weight: 600;
+    color: #444444;
+  }
+
+  .shopco-cart__subtotal-value {
+    font-weight: 800;
+    font-size: 1.25rem;
+  }
+
+  .shopco-cart__checkout {
+    border: none;
+    border-radius: 999px;
+    background: #000000;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 1.05rem;
+    padding: 0.95rem 1.5rem;
+    cursor: pointer;
+    min-height: 3.15rem;
+    letter-spacing: 0.02em;
+    width: 100%;
+  }
+
+  .shopco-cart__checkout:hover {
+    background: #222222;
+  }
+
+  .shopco-cart__dynamic {
+    width: 100%;
+  }
+
+  .shopco-cart__dynamic shopify-accelerated-checkout-cart {
+    width: 100%;
+  }
+
+  .shopco-cart__continue {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 0.95rem 1.5rem;
+    border-radius: 999px;
+    background: #000000;
+    color: #ffffff;
+    margin-top: 0.25rem;
+  }
+
+  .shopco-cart__continue:hover {
+    background: #222222;
+  }
+
+  .shopco-cart__summary-actions .shopco-cart__checkout,
+  .shopco-cart__summary-actions .shopco-cart__continue {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .shopco-cart__continue--text {
+    background: transparent;
+    color: #000000;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    margin-top: 0;
+  }
+
+  .shopco-cart__continue--text:hover {
+    background: #f7f7f7;
+  }
+
+  .shopco-cart--empty {
+    min-height: 40vh;
+    display: flex;
+    align-items: center;
+  }
+
+  .shopco-cart--empty .shopco-cart__inner {
+    text-align: center;
+    margin-inline: auto;
+  }
+
+  .shopco-cart--empty .shopco-cart__continue {
+    margin-inline: auto;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.shopco_cart.name",
+  "tag": "section",
+  "class": "shopco-cart-section",
+  "settings": []
+}
+{% endschema %}

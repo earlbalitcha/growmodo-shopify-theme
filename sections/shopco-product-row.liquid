@@ -1,0 +1,584 @@
+<div
+  class="shopco-product-row full-width"
+  style="
+    --spr-section-bg: {{ section.settings.section_background }};
+    --spr-card-bg: {{ section.settings.card_background }};
+    --spr-card-radius: {{ section.settings.card_radius }}px;
+    --spr-sale: {{ section.settings.sale_color }};
+    --spr-badge-bg: {{ section.settings.badge_background }};
+    --spr-muted: {{ section.settings.muted_text_color }};
+    --spr-star: {{ section.settings.star_color }};
+  "
+>
+  <div class="shopco-product-row__inner">
+    {% if section.settings.heading != blank %}
+      <h2 class="shopco-product-row__heading shopco-display-heading">{{ section.settings.heading | escape }}</h2>
+    {% endif %}
+
+    {% liquid
+      assign plist = section.settings.products
+      assign pcol = section.settings.collection
+      assign max_n = section.settings.max_products | default: 4
+      assign off_n = section.settings.product_offset | default: 0
+      assign row_blocks = section.blocks | where: 'type', 'row_product'
+      assign catalog_mode = ''
+      if plist != blank
+        if plist.size > 0
+          assign catalog_mode = 'list'
+        endif
+      endif
+      if catalog_mode == blank
+        if pcol != blank
+          if pcol.products_count != blank
+            if pcol.products_count > 0
+              assign catalog_mode = 'collection'
+            endif
+          endif
+        endif
+      endif
+    %}
+
+    {% if catalog_mode == 'list' %}
+      <ul class="shopco-product-row__grid" role="list">
+        {% for product in plist limit: max_n %}
+          {% assign card_uid = section.id | append: '-pl-' | append: forloop.index %}
+          {% render 'shopco-product-row-card-product', product: product, section: section, uid: card_uid %}
+        {% endfor %}
+      </ul>
+    {% elsif catalog_mode == 'collection' %}
+      <ul class="shopco-product-row__grid" role="list">
+        {% for product in pcol.products offset: off_n limit: max_n %}
+          {% assign card_uid = section.id | append: '-c-' | append: forloop.index %}
+          {% render 'shopco-product-row-card-product', product: product, section: section, uid: card_uid %}
+        {% endfor %}
+      </ul>
+    {% elsif row_blocks.size > 0 %}
+      <ul class="shopco-product-row__grid" role="list">
+        {% for block in row_blocks %}
+          <li class="shopco-product-row__card" {{ block.shopify_attributes }}>
+            {% liquid
+              assign card_url = block.settings.url | strip
+              assign card_href_ok = false
+              if card_url != blank
+                if card_url != '#'
+                  if card_url != routes.root_url
+                    if card_url != '/'
+                      assign cdl = card_url | downcase
+                      if cdl contains 'http://'
+                        assign card_href_ok = true
+                      elsif cdl contains 'https://'
+                        assign card_href_ok = true
+                      elsif cdl contains 'mailto:'
+                        assign card_href_ok = true
+                      else
+                        assign fc = card_url | slice: 0
+                        if fc == '/'
+                          assign card_href_ok = true
+                        endif
+                      endif
+                    endif
+                  endif
+                endif
+              endif
+              assign asset_file = block.settings.demo_asset | strip
+              if asset_file != blank
+                if asset_file contains '/'
+                  assign asset_file = asset_file | split: '/' | last
+                endif
+              endif
+              assign demo_image_url = block.settings.demo_image_url | strip
+              if demo_image_url != blank
+                assign demo_url_lc = demo_image_url | downcase
+                unless demo_url_lc contains 'https://'
+                  assign demo_image_url = ''
+                endunless
+              endif
+              assign picker_image = block.settings.image
+              assign picker_ok = false
+              if picker_image != blank
+                if picker_image.width != blank
+                  if picker_image.width > 0
+                    assign picker_ok = true
+                  endif
+                endif
+              endif
+            %}
+            {% if card_href_ok %}
+              <a class="shopco-product-row__card-link" href="{{ card_url }}">
+            {% else %}
+              <div
+                class="shopco-product-row__card-link shopco-product-row__card-link--static"
+                aria-disabled="true"
+              >
+            {% endif %}
+              <div class="shopco-product-row__media">
+                {% if picker_ok %}
+                  {% liquid
+                    assign img_alt = picker_image.alt
+                    if img_alt == blank
+                      assign img_alt = block.settings.title
+                    endif
+                  %}
+                  {{
+                    picker_image
+                    | image_url: width: 700
+                    | image_tag: loading: 'lazy', class: 'shopco-product-row__img', alt: img_alt
+                  }}
+                {% elsif asset_file != blank %}
+                  <img
+                    class="shopco-product-row__img"
+                    src="{{ asset_file | asset_url }}"
+                    width="600"
+                    height="600"
+                    loading="lazy"
+                    decoding="async"
+                    alt="{{ block.settings.title | escape }}"
+                  >
+                {% elsif demo_image_url != blank %}
+                  <img
+                    class="shopco-product-row__img"
+                    src="{{ demo_image_url | escape }}"
+                    width="600"
+                    height="600"
+                    loading="lazy"
+                    decoding="async"
+                    alt="{{ block.settings.title | escape }}"
+                  >
+                {% else %}
+                  {{ 'product-apparel-2' | placeholder_svg_tag: class: 'shopco-product-row__placeholder' }}
+                {% endif %}
+              </div>
+
+              <div class="shopco-product-row__meta">
+                <p class="shopco-product-row__title">{{ block.settings.title | escape }}</p>
+
+                <div class="shopco-product-row__rating">
+                  <span class="shopco-product-row__stars" style="color: var(--spr-star);">
+                    {% liquid
+                      assign rating_num = block.settings.rating | replace: ',', '.'
+                    %}
+                    {% render 'shopco-stars', rating: rating_num, label: block.settings.title, uid: block.id %}
+                  </span>
+                  <span class="shopco-product-row__rating-num">
+                    {{- block.settings.rating | escape -}}
+                    <span class="shopco-product-row__rating-suffix">/5</span>
+                  </span>
+                </div>
+
+                <div class="shopco-product-row__price-row">
+                  {% if block.settings.price != blank %}
+                    <span class="shopco-product-row__price">{{ block.settings.price | escape }}</span>
+                  {% endif %}
+                  {% if block.settings.compare_at_price != blank %}
+                    <span class="shopco-product-row__compare">{{ block.settings.compare_at_price | escape }}</span>
+                  {% endif %}
+                  {% if block.settings.discount_percent > 0 %}
+                    <span class="shopco-product-row__badge">-{{ block.settings.discount_percent }}%</span>
+                  {% endif %}
+                </div>
+              </div>
+            {% if card_href_ok %}
+            </a>
+            {% else %}
+            </div>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="shopco-product-row__empty">{{ 'sections.shopco_product_row.catalog_empty' | t }}</p>
+    {% endif %}
+
+    {% liquid
+      assign view_url = section.settings.view_all_url | strip
+      if view_url == blank
+        assign view_url = routes.all_products_collection_url
+      elsif view_url == '#'
+        assign view_url = routes.all_products_collection_url
+      endif
+    %}
+    {% if section.settings.view_all_label != blank %}
+      <div class="shopco-product-row__actions">
+        <a class="shopco-product-row__viewall" href="{{ view_url }}">
+          {{ section.settings.view_all_label | escape }}
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% stylesheet %}
+  /* Subtle divider between back-to-back product rows; width matches .shopco-product-row__inner (page content). */
+  .shopify-section.shopco-product-row-section + .shopify-section.shopco-product-row-section .shopco-product-row__inner {
+    border-top: 1px solid rgba(0, 0, 0, 0.055);
+    padding-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  .shopify-section.shopco-product-row-section + .shopify-section.shopco-product-row-section .shopco-product-row {
+    padding-top: 0;
+  }
+
+  .shopco-product-row {
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+    padding-inline: var(--page-margin, 1.25rem);
+    background: var(--spr-section-bg);
+  }
+
+  .shopco-product-row__inner {
+    max-width: var(--page-width, 90rem);
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .shopco-product-row__heading {
+    margin: 0;
+    text-align: center;
+    font-size: clamp(2.05rem, 4.75vw, 3.25rem);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #000000;
+  }
+
+  .shopco-product-row__grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 990px) {
+    .shopco-product-row__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+  }
+
+  .shopco-product-row__card-link {
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    gap: 0.75rem;
+  }
+
+  .shopco-product-row__card-link--static {
+    cursor: default;
+    pointer-events: none;
+  }
+
+  .shopco-product-row__media {
+    position: relative;
+    background: var(--spr-card-bg);
+    border-radius: var(--spr-card-radius);
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    padding: 0.75rem;
+  }
+
+  .shopco-product-row__media .shopco-product-row__img {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    left: 0.75rem;
+    width: calc(100% - 1.5rem);
+    height: calc(100% - 1.5rem);
+    max-width: none;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .shopco-product-row__media .shopco-product-row__img--secondary {
+    z-index: 2;
+  }
+
+  .shopco-product-row__media .shopco-product-row__placeholder {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 55%;
+    height: auto;
+    max-height: 70%;
+    opacity: 0.35;
+  }
+
+  .shopco-product-row__title {
+    margin: 0;
+    font-weight: 700;
+    font-size: 1.05rem;
+    line-height: 1.25;
+    color: #000000;
+  }
+
+  .shopco-product-row__rating {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+  }
+
+  .shopco-product-row__rating-num {
+    font-size: 0.85rem;
+    color: var(--spr-muted);
+    font-weight: 500;
+  }
+
+  .shopco-product-row__rating-suffix {
+    font-weight: 400;
+  }
+
+  .shopco-product-row__price-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.65rem;
+  }
+
+  .shopco-product-row__price {
+    font-weight: 800;
+    font-size: 1.15rem;
+    color: #000000;
+  }
+
+  .shopco-product-row__compare {
+    font-size: 1.05rem;
+    color: var(--spr-muted);
+    text-decoration: line-through;
+  }
+
+  .shopco-product-row__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--spr-sale);
+    background: var(--spr-badge-bg);
+  }
+
+  .shopco-product-row__actions {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .shopco-product-row__viewall {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: min(100%, 220px);
+    padding: 0.75rem 2rem;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    background: #ffffff;
+    color: #000000;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .shopco-product-row__viewall:focus-visible {
+    outline: 2px solid #000000;
+    outline-offset: 3px;
+  }
+
+  .shopco-product-row__empty {
+    margin: 0;
+    text-align: center;
+    font-size: 1rem;
+    color: var(--spr-muted);
+    max-width: 36rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.shopco_product_row.name",
+  "tag": "section",
+  "class": "shopco-product-row-section",
+  "settings": [
+    {
+      "type": "color",
+      "id": "section_background",
+      "label": "t:sections.shopco_product_row.settings.section_background.label",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.shopco_product_row.settings.heading.label",
+      "default": "NEW ARRIVALS"
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "t:sections.shopco_product_row.settings.view_all_label.label",
+      "default": "View All"
+    },
+    {
+      "type": "url",
+      "id": "view_all_url",
+      "label": "t:sections.shopco_product_row.settings.view_all_url.label"
+    },
+    {
+      "type": "product_list",
+      "id": "products",
+      "label": "t:sections.shopco_product_row.settings.products.label",
+      "limit": 8,
+      "info": "t:sections.shopco_product_row.settings.products.info"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "t:sections.shopco_product_row.settings.collection.label",
+      "info": "t:sections.shopco_product_row.settings.collection.info"
+    },
+    {
+      "type": "range",
+      "id": "max_products",
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "default": 4,
+      "label": "t:sections.shopco_product_row.settings.max_products.label"
+    },
+    {
+      "type": "range",
+      "id": "product_offset",
+      "min": 0,
+      "max": 48,
+      "step": 1,
+      "default": 0,
+      "label": "t:sections.shopco_product_row.settings.product_offset.label",
+      "info": "t:sections.shopco_product_row.settings.product_offset.info"
+    },
+    {
+      "type": "text",
+      "id": "fallback_rating",
+      "label": "t:sections.shopco_product_row.settings.fallback_rating.label",
+      "default": "4.5",
+      "info": "t:sections.shopco_product_row.settings.fallback_rating.info"
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "t:sections.shopco_product_row.settings.card_background.label",
+      "default": "#F0F0F0"
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "min": 8,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "label": "t:sections.shopco_product_row.settings.card_radius.label",
+      "default": 20
+    },
+    {
+      "type": "color",
+      "id": "muted_text_color",
+      "label": "t:sections.shopco_product_row.settings.muted_text_color.label",
+      "default": "#999999"
+    },
+    {
+      "type": "color",
+      "id": "star_color",
+      "label": "t:sections.shopco_product_row.settings.star_color.label",
+      "default": "#FFC633"
+    },
+    {
+      "type": "color",
+      "id": "sale_color",
+      "label": "t:sections.shopco_product_row.settings.sale_color.label",
+      "default": "#FF3333"
+    },
+    {
+      "type": "color",
+      "id": "badge_background",
+      "label": "t:sections.shopco_product_row.settings.badge_background.label",
+      "default": "#FFE8E8"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "row_product",
+      "name": "t:sections.shopco_product_row.blocks.row_product.name",
+      "limit": 8,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:sections.shopco_product_row.blocks.row_product.settings.image.label"
+        },
+        {
+          "type": "text",
+          "id": "demo_asset",
+          "label": "t:sections.shopco_product_row.blocks.row_product.settings.demo_asset.label",
+          "info": "t:sections.shopco_product_row.blocks.row_product.settings.demo_asset.info"
+        },
+        {
+          "type": "text",
+          "id": "demo_image_url",
+          "label": "t:sections.shopco_product_row.blocks.row_product.settings.demo_image_url.label",
+          "info": "t:sections.shopco_product_row.blocks.row_product.settings.demo_image_url.info"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:sections.shopco_product_row.blocks.row_product.settings.title.label",
+          "default": "Product title"
+        },
+        {
+          "type": "text",
+          "id": "rating",
+          "label": "t:sections.shopco_product_row.blocks.row_product.settings.rating.label",
+          "default": "4.5"
+        },
+        {
+          "type": "text",
+          "id": "price",
+          "label": "t:sections.shopco_product_row.blocks.row_product.settings.price.label",
+          "default": "$120"
+        },
+        {
+          "type": "text",
+          "id": "compare_at_price",
+          "label": "t:sections.shopco_product_row.blocks.row_product.settings.compare_at_price.label"
+        },
+        {
+          "type": "range",
+          "id": "discount_percent",
+          "min": 0,
+          "max": 90,
+          "step": 1,
+          "unit": "%",
+          "label": "t:sections.shopco_product_row.blocks.row_product.settings.discount_percent.label",
+          "default": 0
+        },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "t:sections.shopco_product_row.blocks.row_product.settings.url.label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.shopco_product_row.presets.new_arrivals.name"
+    },
+    {
+      "name": "t:sections.shopco_product_row.presets.top_selling.name"
+    }
+  ]
+}
+{% endschema %}

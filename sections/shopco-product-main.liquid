@@ -1,0 +1,1610 @@
+{% liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign featured_media = current_variant.featured_media
+  if featured_media == blank
+    assign featured_media = product.featured_media
+  endif
+  if featured_media == blank
+    assign featured_media = product.media.first
+  endif
+  assign product_form_id = 'product-form-' | append: section.id
+  assign rating_val = product.metafields.reviews.rating.value
+  if rating_val == blank
+    assign rating_val = section.settings.fallback_rating
+  endif
+  assign rating_count = product.metafields.reviews.rating_count.value
+  if rating_count == blank
+    assign rating_count = section.settings.fallback_review_count
+  endif
+  assign discount_percent = 0
+  if current_variant.compare_at_price != blank
+    if current_variant.compare_at_price > current_variant.price
+      assign discount_raw = current_variant.compare_at_price | minus: current_variant.price | times: 100
+      assign discount_percent = discount_raw | divided_by: current_variant.compare_at_price | round
+    endif
+  endif
+  assign review_blocks = section.blocks | where: 'type', 'review'
+  assign faq_blocks = section.blocks | where: 'type', 'faq'
+%}
+
+<div
+  class="shopco-pdp full-width"
+  data-shopco-pdp
+  data-locale="{{ request.locale.iso_code }}"
+  data-currency="{{ cart.currency.iso_code }}"
+  style="
+    --pdp-radius: {{ section.settings.media_radius }}px;
+    --pdp-muted: {{ section.settings.muted_color }};
+    --pdp-card-bg: {{ section.settings.media_background }};
+    --pdp-star: {{ section.settings.star_color }};
+    --pdp-sale: {{ section.settings.sale_color }};
+    --pdp-badge-bg: {{ section.settings.badge_background }};
+  "
+>
+  <script type="application/json" data-shopco-product-json>
+    {
+      "optionNames": {{ product.options | json }},
+      "variants": {{ product.variants | json }},
+      "currentVariantId": {{ current_variant.id }}
+    }
+  </script>
+
+  <div class="shopco-pdp__inner">
+    {% render 'shopco-breadcrumbs', product: product, collection: collection %}
+
+    <div class="shopco-pdp__grid">
+      <div class="shopco-pdp__media-col">
+        {% if product.media.size > 0 %}
+          <div class="shopco-pdp__gallery">
+            <div class="shopco-pdp__thumbs" role="tablist" aria-label="{{ 'sections.shopco_product_main.gallery_thumbs_aria' | t }}">
+              {% for media in product.media %}
+                {% liquid
+                  assign is_active = false
+                  if featured_media and media.id == featured_media.id
+                    assign is_active = true
+                  endif
+                %}
+                <button
+                  type="button"
+                  class="shopco-pdp__thumb{% if is_active %} is-active{% endif %}"
+                  data-shopco-thumb
+                  data-media-id="{{ media.id }}"
+                  {% if media.media_type == 'image' %}
+                    data-image-src="{{ media | image_url: width: 1400 }}"
+                    data-image-srcset="{{ media | image_url: width: 700 }} 700w, {{ media | image_url: width: 1400 }} 1400w"
+                    data-image-width="{{ media.preview_image.width }}"
+                    data-image-height="{{ media.preview_image.height }}"
+                  {% endif %}
+                  aria-label="{{ 'sections.shopco_product_main.view_image' | t: index: forloop.index }}"
+                  aria-selected="{% if is_active %}true{% else %}false{% endif %}"
+                >
+                  {% if media.media_type == 'image' %}
+                    {{
+                      media.preview_image
+                      | image_url: width: 200
+                      | image_tag: loading: 'lazy', class: 'shopco-pdp__thumb-img', alt: media.alt | default: product.title
+                    }}
+                  {% else %}
+                    <span class="shopco-pdp__thumb-fallback">{{ media.media_type }}</span>
+                  {% endif %}
+                </button>
+              {% endfor %}
+            </div>
+
+            <div class="shopco-pdp__main-wrap">
+              {% if featured_media and featured_media.media_type == 'image' %}
+                {{
+                  featured_media
+                  | image_url: width: 1400
+                  | image_tag:
+                    loading: 'eager',
+                    fetchpriority: 'high',
+                    class: 'shopco-pdp__main-img',
+                    widths: '700, 1000, 1400',
+                    sizes: '(min-width: 990px) 52vw, 100vw',
+                    alt: featured_media.alt | default: product.title
+                }}
+              {% elsif featured_media %}
+                <div class="shopco-pdp__main-other">
+                  {{ featured_media | media_tag: class: 'shopco-pdp__main-media-el' }}
+                </div>
+              {% else %}
+                {{ 'product-apparel-2' | placeholder_svg_tag: class: 'shopco-pdp__placeholder' }}
+              {% endif %}
+            </div>
+          </div>
+        {% else %}
+          <div class="shopco-pdp__main-wrap shopco-pdp__main-wrap--empty">
+            {{ 'product-apparel-2' | placeholder_svg_tag: class: 'shopco-pdp__placeholder' }}
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="shopco-pdp__info-col">
+        <h1 class="shopco-pdp__title shopco-display-heading">{{ product.title | escape }}</h1>
+
+        <div class="shopco-pdp__rating-row">
+          {% if rating_val != blank %}
+            <span class="shopco-pdp__stars" style="color: var(--pdp-star);">
+              {% render 'shopco-stars', rating: rating_val, label: product.title, uid: section.id %}
+            </span>
+            <span class="shopco-pdp__rating-text">
+              {{- rating_val -}}
+              <span class="shopco-pdp__rating-suffix">/5</span>
+              {% if rating_count != blank %}
+                <span class="shopco-pdp__rating-count">
+                  {{- 'sections.shopco_product_main.rating_count' | t: count: rating_count -}}
+                </span>
+              {% endif %}
+            </span>
+          {% endif %}
+        </div>
+
+        <div class="shopco-pdp__price-row" data-shopco-price-row>
+          <span class="shopco-pdp__price" data-shopco-price>{{ current_variant.price | money }}</span>
+          {% if current_variant.compare_at_price != blank %}
+            {% if current_variant.compare_at_price > current_variant.price %}
+              <span class="shopco-pdp__compare" data-shopco-compare>{{ current_variant.compare_at_price | money }}</span>
+              {% if discount_percent > 0 %}
+                <span class="shopco-pdp__badge" data-shopco-badge>-{{ discount_percent }}%</span>
+              {% endif %}
+            {% endif %}
+          {% endif %}
+        </div>
+
+        {% if product.description != blank %}
+          <div class="shopco-pdp__desc rte">{{ product.description }}</div>
+        {% else %}
+          <div class="shopco-pdp__desc rte">
+            <p>{{ 'sections.shopco_product_main.demo_description' | t }}</p>
+          </div>
+        {% endif %}
+
+        {% form 'product', product, id: product_form_id, class: 'shopco-pdp__form' %}
+          <input type="hidden" name="id" value="{{ current_variant.id }}" data-shopco-variant-id>
+
+          {% if product.options_with_values.size > 0 %}
+            {% for option in product.options_with_values %}
+              {% liquid
+                assign opt_key = option.name | downcase
+                assign is_color = false
+                if opt_key contains 'color'
+                  assign is_color = true
+                endif
+                if opt_key contains 'colour'
+                  assign is_color = true
+                endif
+              %}
+              <fieldset class="shopco-pdp__fieldset">
+                <legend class="shopco-pdp__legend">{{ 'sections.shopco_product_main.option_legend' | t: option: option.name }}</legend>
+                <div
+                  class="shopco-pdp__options{% if is_color %} shopco-pdp__options--swatches{% else %} shopco-pdp__options--pills{% endif %}"
+                  data-option-position="{{ option.position }}"
+                >
+                  {% for value in option.values %}
+                    {% liquid
+                      assign swatch_variant = blank
+                      for variant in product.variants
+                        if swatch_variant == blank
+                          assign ok = false
+                          case option.position
+                            when 1
+                              if variant.option1 == value
+                                assign ok = true
+                              endif
+                            when 2
+                              if variant.option2 == value
+                                assign ok = true
+                              endif
+                            when 3
+                              if variant.option3 == value
+                                assign ok = true
+                              endif
+                          endcase
+                          if ok
+                            assign swatch_variant = variant
+                          endif
+                        endif
+                      endfor
+                    %}
+                    {% if is_color %}
+                      {% liquid
+                        assign checked = false
+                        case option.position
+                          when 1
+                            if current_variant.option1 == value
+                              assign checked = true
+                            endif
+                          when 2
+                            if current_variant.option2 == value
+                              assign checked = true
+                            endif
+                          when 3
+                            if current_variant.option3 == value
+                              assign checked = true
+                            endif
+                        endcase
+                      %}
+                      <label class="shopco-pdp__swatch">
+                        <input
+                          type="radio"
+                          name="option-{{ option.position }}"
+                          value="{{ value | escape }}"
+                          class="shopco-pdp__option-input visually-hidden"
+                          data-shopco-option
+                          data-option-position="{{ option.position }}"
+                          {% if checked %}
+                            checked
+                          {% endif %}
+                        >
+                        <span class="shopco-pdp__swatch-ui" title="{{ value | escape }}">
+                          {% if swatch_variant != blank %}
+                            {% if swatch_variant.featured_image %}
+                              {{
+                                swatch_variant.featured_image
+                                | image_url: width: 120
+                                | image_tag: loading: 'lazy', class: 'shopco-pdp__swatch-img', alt: value
+                              }}
+                            {% elsif swatch_variant.image %}
+                              {{
+                                swatch_variant.image
+                                | image_url: width: 120
+                                | image_tag: loading: 'lazy', class: 'shopco-pdp__swatch-img', alt: value
+                              }}
+                            {% else %}
+                              <span class="shopco-pdp__swatch-dot" aria-hidden="true"></span>
+                            {% endif %}
+                          {% else %}
+                            <span class="shopco-pdp__swatch-dot" aria-hidden="true"></span>
+                          {% endif %}
+                          <span class="shopco-pdp__swatch-check" aria-hidden="true">✓</span>
+                        </span>
+                        <span class="visually-hidden">{{ value | escape }}</span>
+                      </label>
+                    {% else %}
+                      {% liquid
+                        assign checked_pill = false
+                        case option.position
+                          when 1
+                            if current_variant.option1 == value
+                              assign checked_pill = true
+                            endif
+                          when 2
+                            if current_variant.option2 == value
+                              assign checked_pill = true
+                            endif
+                          when 3
+                            if current_variant.option3 == value
+                              assign checked_pill = true
+                            endif
+                        endcase
+                      %}
+                      <label class="shopco-pdp__pill">
+                        <input
+                          type="radio"
+                          name="option-{{ option.position }}"
+                          value="{{ value | escape }}"
+                          class="shopco-pdp__option-input visually-hidden"
+                          data-shopco-option
+                          data-option-position="{{ option.position }}"
+                          {% if checked_pill %}
+                            checked
+                          {% endif %}
+                        >
+                        <span class="shopco-pdp__pill-ui">{{ value | escape }}</span>
+                      </label>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+              </fieldset>
+            {% endfor %}
+          {% endif %}
+
+          <div class="shopco-pdp__buy-row">
+            <div class="shopco-pdp__qty">
+              <button type="button" class="shopco-pdp__qty-btn" data-shopco-qty-dec aria-label="{{ 'sections.shopco_product_main.qty_decrease' | t }}">−</button>
+              <input
+                class="shopco-pdp__qty-input"
+                type="number"
+                name="quantity"
+                id="Quantity-{{ section.id }}"
+                value="1"
+                min="1"
+                data-shopco-qty
+                aria-label="{{ 'sections.shopco_product_main.qty_label' | t }}"
+              >
+              <button type="button" class="shopco-pdp__qty-btn" data-shopco-qty-inc aria-label="{{ 'sections.shopco_product_main.qty_increase' | t }}">+</button>
+            </div>
+            <button type="submit" name="add" class="shopco-pdp__submit" data-shopco-submit>
+              {{ 'sections.shopco_product_main.add_to_cart' | t }}
+            </button>
+          </div>
+
+          <p class="shopco-pdp__unavailable visually-hidden" data-shopco-unavailable>
+            {{ 'sections.shopco_product_main.unavailable' | t }}
+          </p>
+
+          {% if section.settings.show_dynamic_checkout %}
+            <div class="shopco-pdp__dynamic">
+              {{ form | payment_button }}
+            </div>
+          {% endif %}
+        {% endform %}
+
+        <noscript>
+          <p class="shopco-pdp__noscript-msg">{{ 'sections.shopco_product_main.js_required' | t }}</p>
+        </noscript>
+      </div>
+    </div>
+
+    <div class="shopco-pdp__tabs" data-shopco-tabs>
+      <div class="shopco-pdp__tablist" role="tablist" aria-label="{{ 'sections.shopco_product_main.tabs_aria' | t }}">
+        <button
+          type="button"
+          class="shopco-pdp__tab is-active"
+          role="tab"
+          aria-selected="true"
+          aria-controls="shopco-pdp-panel-details-{{ section.id }}"
+          id="shopco-pdp-tab-details-{{ section.id }}"
+          data-shopco-tab="details"
+        >
+          {{ 'sections.shopco_product_main.tab_details' | t }}
+        </button>
+        <button
+          type="button"
+          class="shopco-pdp__tab"
+          role="tab"
+          aria-selected="false"
+          aria-controls="shopco-pdp-panel-reviews-{{ section.id }}"
+          id="shopco-pdp-tab-reviews-{{ section.id }}"
+          data-shopco-tab="reviews"
+        >
+          {{ 'sections.shopco_product_main.tab_reviews' | t }}
+        </button>
+        <button
+          type="button"
+          class="shopco-pdp__tab"
+          role="tab"
+          aria-selected="false"
+          aria-controls="shopco-pdp-panel-faq-{{ section.id }}"
+          id="shopco-pdp-tab-faq-{{ section.id }}"
+          data-shopco-tab="faq"
+        >
+          {{ 'sections.shopco_product_main.tab_faq' | t }}
+        </button>
+      </div>
+
+      <div
+        class="shopco-pdp__panel is-active"
+        id="shopco-pdp-panel-details-{{ section.id }}"
+        role="tabpanel"
+        aria-labelledby="shopco-pdp-tab-details-{{ section.id }}"
+        data-shopco-panel="details"
+      >
+        <div class="shopco-pdp__panel-inner rte">
+          {% if section.settings.details_extra != blank %}
+            {{ section.settings.details_extra }}
+          {% elsif product.description != blank %}
+            {{ product.description }}
+          {% else %}
+            <p>{{ 'sections.shopco_product_main.details_fallback' | t }}</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div
+        class="shopco-pdp__panel"
+        id="shopco-pdp-panel-reviews-{{ section.id }}"
+        role="tabpanel"
+        aria-labelledby="shopco-pdp-tab-reviews-{{ section.id }}"
+        hidden
+        data-shopco-panel="reviews"
+      >
+        <div class="shopco-pdp__reviews-shell">
+          <div class="shopco-pdp__reviews-head">
+            <h2 class="shopco-pdp__reviews-title">
+              {{ 'sections.shopco_product_main.all_reviews' | t }}
+              {% if rating_count != blank %}
+                <span class="shopco-pdp__reviews-count">({{ rating_count }})</span>
+              {% endif %}
+            </h2>
+            <div class="shopco-pdp__reviews-actions">
+              <button
+                type="button"
+                class="shopco-pdp__filter-btn"
+                aria-label="{{ 'sections.shopco_product_main.filter_reviews' | t }}"
+                data-shopco-review-filter
+              >
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+                  <path d="M2.5 5.5h13M6 5.5a2.5 2.5 0 015 0M2.5 12.5h13M11 12.5a2.5 2.5 0 01-5 0" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+                </svg>
+              </button>
+              <div class="shopco-pdp__sort-wrap">
+                <label class="visually-hidden" for="ReviewSort-{{ section.id }}">{{ 'sections.shopco_product_main.sort_label' | t }}</label>
+                <select
+                  id="ReviewSort-{{ section.id }}"
+                  class="shopco-pdp__sort-select"
+                  aria-label="{{ 'sections.shopco_product_main.sort_label' | t }}"
+                >
+                  <option value="latest">{{ 'sections.shopco_product_main.sort_latest' | t }}</option>
+                  <option value="oldest">{{ 'sections.shopco_product_main.sort_oldest' | t }}</option>
+                </select>
+              </div>
+              {% liquid
+                assign wr_url = section.settings.write_review_url | strip
+                assign wr_ok = false
+                if wr_url != blank
+                  if wr_url != '#'
+                    if wr_url != routes.root_url
+                      if wr_url != '/'
+                        assign wr_l = wr_url | downcase
+                        if wr_l contains 'http://'
+                          assign wr_ok = true
+                        elsif wr_l contains 'https://'
+                          assign wr_ok = true
+                        elsif wr_l contains 'mailto:'
+                          assign wr_ok = true
+                        else
+                          assign wr_fc = wr_url | slice: 0
+                          if wr_fc == '/'
+                            assign wr_ok = true
+                          endif
+                        endif
+                      endif
+                    endif
+                  endif
+                endif
+              %}
+              {% if wr_ok %}
+                <a class="shopco-pdp__write-review" href="{{ wr_url }}">
+                  {{ 'sections.shopco_product_main.write_review' | t }}
+                </a>
+              {% else %}
+                <span class="shopco-pdp__write-review shopco-pdp__write-review--disabled">{{ 'sections.shopco_product_main.write_review' | t }}</span>
+              {% endif %}
+            </div>
+          </div>
+
+        {% if review_blocks.size > 0 %}
+          <ul class="shopco-pdp__review-grid" role="list">
+            {% for block in review_blocks %}
+              <li
+                class="shopco-pdp__review-card{% if forloop.index > 6 %} shopco-pdp__review-card--more{% endif %}"
+                data-review-card
+                {{ block.shopify_attributes }}
+              >
+                <div class="shopco-pdp__review-top">
+                  <span class="shopco-pdp__review-stars" style="color: var(--pdp-star);">
+                    {% render 'shopco-stars', rating: block.settings.rating, label: block.settings.author, uid: block.id %}
+                  </span>
+                  <button type="button" class="shopco-pdp__review-menu" aria-label="{{ 'sections.shopco_product_main.review_menu' | t }}">⋯</button>
+                </div>
+                <p class="shopco-pdp__review-author">
+                  <strong>{{ block.settings.author | escape }}</strong>
+                  {% if block.settings.verified %}
+                    <span class="shopco-pdp__verified" title="{{ 'sections.shopco_testimonials.verified' | t }}">✓</span>
+                  {% endif %}
+                </p>
+                <div class="shopco-pdp__review-body rte">{{ block.settings.body }}</div>
+                {% if block.settings.posted_on != blank %}
+                  <p class="shopco-pdp__review-date">{{ 'sections.shopco_product_main.posted_on' | t }} {{ block.settings.posted_on | escape }}</p>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+          {% if review_blocks.size > 6 %}
+            <div class="shopco-pdp__load-more-wrap">
+              <button type="button" class="shopco-pdp__load-more" data-shopco-load-reviews>
+                {{ 'sections.shopco_product_main.load_more_reviews' | t }}
+              </button>
+            </div>
+          {% endif %}
+        {% else %}
+          <p class="shopco-pdp__empty-reviews">{{ 'sections.shopco_product_main.no_reviews' | t }}</p>
+        {% endif %}
+        </div>
+      </div>
+
+      <div
+        class="shopco-pdp__panel"
+        id="shopco-pdp-panel-faq-{{ section.id }}"
+        role="tabpanel"
+        aria-labelledby="shopco-pdp-tab-faq-{{ section.id }}"
+        hidden
+        data-shopco-panel="faq"
+      >
+        <div class="shopco-pdp__panel-inner shopco-pdp__faq">
+          {% if faq_blocks.size > 0 %}
+            {% for block in faq_blocks %}
+              <div class="shopco-pdp__faq-item" {{ block.shopify_attributes }}>
+                {% if block.settings.question != blank %}
+                  <h3 class="shopco-pdp__faq-q">{{ block.settings.question | escape }}</h3>
+                {% endif %}
+                {% if block.settings.answer != blank %}
+                  <div class="shopco-pdp__faq-a rte">{{ block.settings.answer }}</div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          {% elsif section.settings.faq_fallback != blank %}
+            <div class="rte">{{ section.settings.faq_fallback }}</div>
+          {% else %}
+            <p>{{ 'sections.shopco_product_main.faq_fallback' | t }}</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .shopco-pdp .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .shopco-pdp {
+    padding-bottom: clamp(2.5rem, 5vw, 4rem);
+    background: #ffffff;
+  }
+
+  .shopco-pdp__inner {
+    max-width: var(--page-width, 90rem);
+    margin-inline: auto;
+    padding-inline: var(--page-margin, 1.25rem);
+    padding-top: clamp(0.75rem, 2vw, 1.5rem);
+  }
+
+  .shopco-pdp__grid {
+    display: grid;
+    gap: clamp(2rem, 5vw, 3.5rem);
+    padding-top: clamp(0.35rem, 1.5vw, 0.75rem);
+  }
+
+  @media (min-width: 990px) {
+    .shopco-pdp__grid {
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      align-items: start;
+      column-gap: clamp(2.25rem, 4.5vw, 4rem);
+    }
+  }
+
+  .shopco-pdp__gallery {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    align-items: stretch;
+  }
+
+  .shopco-pdp__main-wrap {
+    order: -1;
+    width: 100%;
+  }
+
+  .shopco-pdp__thumbs {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 0.65rem;
+    overflow-x: auto;
+    width: 100%;
+    flex-shrink: 0;
+    padding-bottom: 0.2rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  .shopco-pdp__thumb {
+    width: clamp(3.35rem, 16vw, 4.35rem);
+    height: clamp(3.35rem, 16vw, 4.35rem);
+    padding: 0.25rem;
+    border-radius: calc(var(--pdp-radius) * 0.7);
+    border: 2px solid transparent;
+    background: var(--pdp-card-bg);
+    cursor: pointer;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  @media (min-width: 750px) {
+    .shopco-pdp__gallery {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: clamp(1rem, 2.5vw, 1.35rem);
+    }
+
+    .shopco-pdp__main-wrap {
+      order: 0;
+      width: auto;
+    }
+
+    .shopco-pdp__thumbs {
+      flex-direction: column;
+      overflow-x: visible;
+      width: auto;
+      padding-bottom: 0;
+    }
+
+    .shopco-pdp__thumb {
+      width: clamp(4rem, 9vw, 5.75rem);
+      height: clamp(4rem, 9vw, 5.75rem);
+    }
+  }
+
+  .shopco-pdp__thumb.is-active {
+    border-color: #000000;
+    box-shadow: 0 0 0 1px #000000;
+  }
+
+  .shopco-pdp__thumb-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: calc(var(--pdp-radius) * 0.5);
+  }
+
+  .shopco-pdp__thumb-fallback {
+    font-size: 0.65rem;
+    color: var(--pdp-muted);
+  }
+
+  .shopco-pdp__main-wrap {
+    flex: 1;
+    min-width: 0;
+    background: var(--pdp-card-bg);
+    border-radius: var(--pdp-radius);
+    padding: clamp(1rem, 2.5vw, 1.75rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1 / 1;
+    min-height: min(72vw, 22rem);
+  }
+
+  @media (min-width: 750px) {
+    .shopco-pdp__main-wrap {
+      min-height: min(48vw, 34rem);
+    }
+  }
+
+  @media (min-width: 990px) {
+    .shopco-pdp__main-wrap {
+      min-height: 26rem;
+    }
+  }
+
+  .shopco-pdp__main-wrap--empty {
+    max-width: 36rem;
+    margin-inline: auto;
+  }
+
+  .shopco-pdp__main-img {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: calc(var(--pdp-radius) * 0.65);
+  }
+
+  .shopco-pdp__placeholder {
+    width: 55%;
+    height: auto;
+    opacity: 0.35;
+  }
+
+  .shopco-pdp__title {
+    margin: 0 0 0.65rem;
+    font-size: clamp(1.35rem, 5vw + 0.45rem, 2.85rem);
+    letter-spacing: 0.06em;
+    line-height: 1.05;
+    text-transform: uppercase;
+    color: #000000;
+  }
+
+  .shopco-pdp__rating-row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+
+  .shopco-pdp__rating-text {
+    font-size: 0.95rem;
+    color: var(--pdp-muted);
+    font-weight: 600;
+  }
+
+  .shopco-pdp__rating-suffix {
+    font-weight: 500;
+    color: #000000;
+  }
+
+  .shopco-pdp__rating-count {
+    margin-inline-start: 0.35rem;
+    font-size: 0.85rem;
+    color: var(--pdp-muted);
+    font-weight: 400;
+  }
+
+  .shopco-pdp__price-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 0.85rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .shopco-pdp__price {
+    font-size: clamp(1.85rem, 3.25vw, 2.35rem);
+    font-weight: 800;
+    color: #000000;
+    letter-spacing: -0.02em;
+  }
+
+  .shopco-pdp__compare {
+    font-size: 1.15rem;
+    color: var(--pdp-muted);
+    text-decoration: line-through;
+    font-weight: 500;
+  }
+
+  .shopco-pdp__badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.28rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--pdp-sale);
+    background: var(--pdp-badge-bg);
+    line-height: 1.2;
+  }
+
+  .shopco-pdp__desc {
+    color: var(--pdp-muted);
+    font-size: 1rem;
+    line-height: 1.65;
+    margin-bottom: 1.75rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  }
+
+  .shopco-pdp__desc p {
+    margin: 0;
+  }
+
+  .shopco-pdp__fieldset {
+    border: none;
+    margin: 0 0 1.5rem;
+    padding: 0;
+  }
+
+  .shopco-pdp__legend {
+    font-size: 0.9375rem;
+    color: var(--pdp-muted);
+    margin-bottom: 0.85rem;
+    padding: 0;
+    font-weight: 500;
+  }
+
+  .shopco-pdp__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 0.85rem;
+  }
+
+  .shopco-pdp__options--swatches .shopco-pdp__swatch {
+    cursor: pointer;
+  }
+
+  .shopco-pdp__option-input:focus-visible + .shopco-pdp__swatch-ui,
+  .shopco-pdp__option-input:focus-visible + .shopco-pdp__pill-ui {
+    outline: 2px solid #000000;
+    outline-offset: 3px;
+  }
+
+  .shopco-pdp__swatch-ui {
+    position: relative;
+    display: flex;
+    width: 2.85rem;
+    height: 2.85rem;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid rgba(0, 0, 0, 0.1);
+    align-items: center;
+    justify-content: center;
+    background: #e8e8e8;
+  }
+
+  .shopco-pdp__swatch-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .shopco-pdp__swatch-dot {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #888, #ccc);
+  }
+
+  .shopco-pdp__swatch-check {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 0.85rem;
+    text-shadow: 0 0 2px rgba(0, 0, 0, 0.65);
+    opacity: 0;
+  }
+
+  .shopco-pdp__option-input:checked + .shopco-pdp__swatch-ui .shopco-pdp__swatch-check {
+    opacity: 1;
+  }
+
+  .shopco-pdp__option-input:checked + .shopco-pdp__swatch-ui {
+    border-color: #000000;
+  }
+
+  .shopco-pdp__pill-ui {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 4.25rem;
+    padding: 0.65rem 1.2rem;
+    border-radius: 999px;
+    background: var(--pdp-card-bg);
+    color: #333333;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+  }
+
+  .shopco-pdp__option-input:checked + .shopco-pdp__pill-ui {
+    background: #000000;
+    color: #ffffff;
+    border-color: #000000;
+  }
+
+  .shopco-pdp__buy-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    align-items: stretch;
+    margin-top: 0.25rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+  }
+
+  @media (min-width: 750px) {
+    .shopco-pdp__buy-row {
+      display: grid;
+      grid-template-columns: minmax(8.5rem, auto) 1fr;
+      gap: 1rem;
+      align-items: stretch;
+    }
+  }
+
+  .shopco-pdp__qty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--pdp-card-bg);
+    border-radius: 999px;
+    padding: 0.2rem;
+    gap: 0;
+    min-height: 3.15rem;
+  }
+
+  .shopco-pdp__qty-btn {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: none;
+    background: transparent;
+    font-size: 1.35rem;
+    cursor: pointer;
+    border-radius: 50%;
+    line-height: 1;
+    color: #000000;
+  }
+
+  .shopco-pdp__qty-btn:hover {
+    background: rgba(0, 0, 0, 0.07);
+  }
+
+  .shopco-pdp__qty-input {
+    width: 2.75rem;
+    text-align: center;
+    border: none;
+    background: transparent;
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: #000000;
+    -moz-appearance: textfield;
+  }
+
+  .shopco-pdp__qty-input::-webkit-outer-spin-button,
+  .shopco-pdp__qty-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .shopco-pdp__submit {
+    flex: 1;
+    min-width: min(100%, 10rem);
+    border: none;
+    border-radius: 999px;
+    background: #000000;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 1.05rem;
+    padding: 0.95rem 1.5rem;
+    cursor: pointer;
+    min-height: 3.15rem;
+    letter-spacing: 0.02em;
+  }
+
+  @media (min-width: 750px) {
+    .shopco-pdp__submit {
+      width: 100%;
+      min-width: 0;
+    }
+  }
+
+  .shopco-pdp__submit:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .shopco-pdp__dynamic {
+    margin-top: 0.65rem;
+    width: 100%;
+  }
+
+  .shopco-pdp__dynamic shopify-accelerated-checkout {
+    width: 100%;
+  }
+
+  .shopco-pdp__dynamic .shopify-payment-button {
+    margin-top: 0;
+  }
+
+  .shopco-pdp__noscript-msg {
+    margin-top: 1rem;
+    padding: 1rem;
+    background: #f7f7f7;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    color: var(--pdp-muted);
+  }
+
+  .shopco-pdp__tabs {
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+    padding-top: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .shopco-pdp__tablist {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem clamp(1.25rem, 4vw, 3rem);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+    margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
+    padding-bottom: 0;
+  }
+
+  .shopco-pdp__tab {
+    position: relative;
+    background: none;
+    border: none;
+    padding: 0.85rem 0.5rem 1rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--pdp-muted);
+    cursor: pointer;
+    letter-spacing: 0.01em;
+  }
+
+  .shopco-pdp__tab.is-active {
+    color: #000000;
+    font-weight: 700;
+  }
+
+  .shopco-pdp__tab.is-active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 4px;
+    background: #000000;
+    border-radius: 3px 3px 0 0;
+  }
+
+  .shopco-pdp__panel {
+    display: none;
+  }
+
+  .shopco-pdp__panel.is-active {
+    display: block;
+  }
+
+  .shopco-pdp__panel-inner {
+    max-width: 52rem;
+    margin-inline: auto;
+    color: #333333;
+    line-height: 1.6;
+  }
+
+  .shopco-pdp__reviews-shell {
+    max-width: 72rem;
+    margin-inline: auto;
+    width: 100%;
+  }
+
+  .shopco-pdp__reviews-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    margin-bottom: clamp(1.35rem, 2.5vw, 2rem);
+  }
+
+  .shopco-pdp__reviews-title {
+    margin: 0;
+    font-size: clamp(1.2rem, 2.2vw, 1.45rem);
+    font-weight: 800;
+    color: #000000;
+    letter-spacing: 0.02em;
+  }
+
+  .shopco-pdp__reviews-count {
+    font-weight: 600;
+    color: var(--pdp-muted);
+  }
+
+  .shopco-pdp__reviews-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+  }
+
+  .shopco-pdp__filter-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.65rem;
+    height: 2.65rem;
+    padding: 0;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 50%;
+    background: #ffffff;
+    color: #333333;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .shopco-pdp__filter-btn:hover {
+    background: var(--pdp-card-bg);
+    border-color: rgba(0, 0, 0, 0.2);
+  }
+
+  .shopco-pdp__sort-wrap {
+    position: relative;
+  }
+
+  .shopco-pdp__sort-select {
+    appearance: none;
+    -webkit-appearance: none;
+    min-height: 2.65rem;
+    padding: 0.45rem 2.25rem 0.45rem 1rem;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    background-color: var(--pdp-card-bg);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23666' d='M1 1.5L6 6.5L11 1.5' stroke='%23666' stroke-width='1.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+    background-size: 12px 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #000000;
+    cursor: pointer;
+  }
+
+  .shopco-pdp__write-review {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.65rem;
+    padding: 0.5rem 1.35rem;
+    border-radius: 999px;
+    background: #000000;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .shopco-pdp__write-review--disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .shopco-pdp__review-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.35rem;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+
+  @media (min-width: 750px) {
+    .shopco-pdp__review-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+  }
+
+  .shopco-pdp__review-card {
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: var(--pdp-radius);
+    padding: 1.25rem 1.35rem 1.2rem;
+    background: #ffffff;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04);
+  }
+
+  .shopco-pdp__review-card--more {
+    display: none;
+  }
+
+  .shopco-pdp__review-card--more.is-revealed {
+    display: block;
+  }
+
+  .shopco-pdp__load-more-wrap {
+    display: flex;
+    justify-content: center;
+    margin-top: 1.75rem;
+  }
+
+  .shopco-pdp__load-more {
+    padding: 0.85rem 2.5rem;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 0, 0, 0.18);
+    background: #ffffff;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    color: #000000;
+    min-width: min(100%, 16rem);
+  }
+
+  .shopco-pdp__load-more:hover {
+    border-color: rgba(0, 0, 0, 0.35);
+    background: #fafafa;
+  }
+
+  .shopco-pdp__review-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.35rem;
+  }
+
+  .shopco-pdp__review-menu {
+    border: none;
+    background: none;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--pdp-muted);
+  }
+
+  .shopco-pdp__review-author {
+    margin: 0 0 0.5rem;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .shopco-pdp__verified {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 50%;
+    background: #22c55e;
+    color: #ffffff;
+    font-size: 0.65rem;
+    font-weight: 800;
+  }
+
+  .shopco-pdp__review-body {
+    font-size: 0.9rem;
+    color: #444444;
+    margin-bottom: 0.65rem;
+  }
+
+  .shopco-pdp__review-date {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--pdp-muted);
+  }
+
+  .shopco-pdp__empty-reviews {
+    text-align: center;
+    color: var(--pdp-muted);
+  }
+
+  .shopco-pdp__faq-item {
+    margin-bottom: 1.5rem;
+  }
+
+  .shopco-pdp__faq-q {
+    margin: 0 0 0.5rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .shopco-pdp__faq-a {
+    color: #444444;
+    font-size: 0.95rem;
+  }
+
+  .shopco-pdp .shopco-stars__star svg {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  @media (min-width: 750px) {
+    .shopco-pdp .shopco-stars__star svg {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    function initProduct(root) {
+      const jsonEl = root.querySelector('[data-shopco-product-json]');
+      if (!jsonEl) return;
+      let data;
+      try {
+        data = JSON.parse(jsonEl.textContent);
+      } catch (e) {
+        return;
+      }
+      if (!Array.isArray(data.variants)) data.variants = [];
+      if (!Array.isArray(data.optionNames)) data.optionNames = [];
+      const variants = data.variants || [];
+      const optionNames = data.optionNames || [];
+      const hiddenId = root.querySelector('[data-shopco-variant-id]');
+      const priceEl = root.querySelector('[data-shopco-price]');
+      const compareEl = root.querySelector('[data-shopco-compare]');
+      const badgeEl = root.querySelector('[data-shopco-badge]');
+      const submitBtn = root.querySelector('[data-shopco-submit]');
+      const unavailableEl = root.querySelector('[data-shopco-unavailable]');
+      const mainImg = root.querySelector('.shopco-pdp__main-img');
+
+      function selectedOptions() {
+        const radios = root.querySelectorAll('[data-shopco-option]:checked');
+        const map = {};
+        radios.forEach(function (r) {
+          const pos = parseInt(r.getAttribute('data-option-position'), 10);
+          const name = optionNames[pos - 1];
+          if (name) map[name] = r.value;
+        });
+        return map;
+      }
+
+      function findVariant() {
+        const chosen = selectedOptions();
+        if (!optionNames.length) {
+          return variants[0] || null;
+        }
+        for (let i = 0; i < variants.length; i++) {
+          const v = variants[i];
+          let ok = true;
+          for (let j = 0; j < optionNames.length; j++) {
+            const want = chosen[optionNames[j]];
+            if (!want) {
+              ok = false;
+              break;
+            }
+            if (v.options[j] !== want) {
+              ok = false;
+              break;
+            }
+          }
+          if (ok) return v;
+        }
+        return null;
+      }
+
+      function formatMoney(cents, el) {
+        const locale = el.getAttribute('data-locale') || 'en';
+        const currency = el.getAttribute('data-currency') || 'USD';
+        try {
+          return new Intl.NumberFormat(locale, { style: 'currency', currency: currency }).format((cents || 0) / 100);
+        } catch (e) {
+          return ((cents || 0) / 100).toFixed(2);
+        }
+      }
+
+      function updateVariantUi() {
+        let v = findVariant();
+        if (!v && variants.length === 1) v = variants[0];
+        if (!v) v = variants.find(function (x) { return x.id === data.currentVariantId; });
+        if (!v || !hiddenId) return;
+        hiddenId.value = v.id;
+        if (priceEl) priceEl.textContent = formatMoney(v.price, root);
+        if (compareEl) {
+          if (v.compare_at_price && v.compare_at_price > v.price) {
+            compareEl.style.display = '';
+            compareEl.textContent = formatMoney(v.compare_at_price, root);
+            if (badgeEl) {
+              const pct = Math.round(((v.compare_at_price - v.price) / v.compare_at_price) * 100);
+              badgeEl.style.display = '';
+              badgeEl.textContent = '-' + pct + '%';
+            }
+          } else {
+            compareEl.style.display = 'none';
+            if (badgeEl) badgeEl.style.display = 'none';
+          }
+        }
+        const avail = v.available !== false;
+        if (submitBtn) submitBtn.disabled = !avail;
+        if (unavailableEl) {
+          if (avail) {
+            unavailableEl.classList.add('visually-hidden');
+          } else {
+            unavailableEl.classList.remove('visually-hidden');
+          }
+        }
+        const fi = v.featured_image || v.featured_media;
+        let src = null;
+        if (fi) {
+          if (typeof fi === 'string') src = fi;
+          else if (fi.src) src = fi.src;
+          else if (fi.preview_image && fi.preview_image.src) src = fi.preview_image.src;
+        }
+        if (src && mainImg) {
+          try {
+            const u = new URL(src, window.location.href);
+            u.searchParams.set('width', '1400');
+            mainImg.src = u.toString();
+          } catch (e) {
+            mainImg.src = src;
+          }
+          mainImg.removeAttribute('srcset');
+        }
+      }
+
+      root.querySelectorAll('[data-shopco-option]').forEach(function (radio) {
+        radio.addEventListener('change', updateVariantUi);
+      });
+
+      updateVariantUi();
+
+      root.querySelectorAll('[data-shopco-thumb]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const src = btn.getAttribute('data-image-src');
+          const srcset = btn.getAttribute('data-image-srcset');
+          if (!src || !mainImg) return;
+          root.querySelectorAll('[data-shopco-thumb]').forEach(function (b) {
+            b.classList.remove('is-active');
+            b.setAttribute('aria-selected', 'false');
+          });
+          btn.classList.add('is-active');
+          btn.setAttribute('aria-selected', 'true');
+          mainImg.src = src;
+          if (srcset) mainImg.srcset = srcset;
+        });
+      });
+
+      const qtyInput = root.querySelector('[data-shopco-qty]');
+      root.querySelector('[data-shopco-qty-dec]')?.addEventListener('click', function () {
+        if (!qtyInput) return;
+        const n = Math.max(1, parseInt(qtyInput.value, 10) - 1 || 1);
+        qtyInput.value = String(n);
+      });
+      root.querySelector('[data-shopco-qty-inc]')?.addEventListener('click', function () {
+        if (!qtyInput) return;
+        const n = Math.max(1, parseInt(qtyInput.value, 10) + 1 || 1);
+        qtyInput.value = String(n);
+      });
+
+      const tabsRoot = root.querySelector('[data-shopco-tabs]');
+      if (tabsRoot) {
+        const tabBtns = tabsRoot.querySelectorAll('[data-shopco-tab]');
+        const panels = tabsRoot.querySelectorAll('[data-shopco-panel]');
+        tabBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const key = btn.getAttribute('data-shopco-tab');
+            tabBtns.forEach(function (b) {
+              b.classList.toggle('is-active', b === btn);
+              b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+            });
+            panels.forEach(function (p) {
+              const match = p.getAttribute('data-shopco-panel') === key;
+              p.classList.toggle('is-active', match);
+              p.hidden = !match;
+            });
+          });
+        });
+      }
+
+      root.querySelector('[data-shopco-load-reviews]')?.addEventListener('click', function () {
+        root.querySelectorAll('[data-review-card].shopco-pdp__review-card--more').forEach(function (card) {
+          card.classList.add('is-revealed');
+        });
+        root.querySelector('[data-shopco-load-reviews]')?.setAttribute('hidden', 'true');
+      });
+    }
+
+    document.querySelectorAll('[data-shopco-pdp]').forEach(initProduct);
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:sections.shopco_product_main.name",
+  "tag": "section",
+  "class": "shopco-product-main-section",
+  "settings": [
+    {
+      "type": "range",
+      "id": "media_radius",
+      "min": 8,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "label": "t:sections.shopco_product_main.settings.media_radius.label",
+      "default": 20
+    },
+    {
+      "type": "color",
+      "id": "media_background",
+      "label": "t:sections.shopco_product_main.settings.media_background.label",
+      "default": "#F0F0F0"
+    },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "t:sections.shopco_product_main.settings.muted_color.label",
+      "default": "#999999"
+    },
+    {
+      "type": "color",
+      "id": "star_color",
+      "label": "t:sections.shopco_product_row.settings.star_color.label",
+      "default": "#FFC633"
+    },
+    {
+      "type": "color",
+      "id": "sale_color",
+      "label": "t:sections.shopco_product_row.settings.sale_color.label",
+      "default": "#FF3333"
+    },
+    {
+      "type": "color",
+      "id": "badge_background",
+      "label": "t:sections.shopco_product_row.settings.badge_background.label",
+      "default": "#FFE8E8"
+    },
+    {
+      "type": "text",
+      "id": "fallback_rating",
+      "label": "t:sections.shopco_product_main.settings.fallback_rating.label",
+      "default": "4.5",
+      "info": "t:sections.shopco_product_main.settings.fallback_rating.info"
+    },
+    {
+      "type": "text",
+      "id": "fallback_review_count",
+      "label": "t:sections.shopco_product_main.settings.fallback_review_count.label",
+      "default": "451",
+      "info": "t:sections.shopco_product_main.settings.fallback_review_count.info"
+    },
+    {
+      "type": "richtext",
+      "id": "details_extra",
+      "label": "t:sections.shopco_product_main.settings.details_extra.label",
+      "info": "t:sections.shopco_product_main.settings.details_extra.info"
+    },
+    {
+      "type": "richtext",
+      "id": "faq_fallback",
+      "label": "t:sections.shopco_product_main.settings.faq_fallback.label"
+    },
+    {
+      "type": "url",
+      "id": "write_review_url",
+      "label": "t:sections.shopco_product_main.settings.write_review_url.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dynamic_checkout",
+      "label": "t:sections.shopco_product_main.settings.show_dynamic_checkout.label",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "t:sections.shopco_product_main.blocks.review.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "author",
+          "label": "t:sections.shopco_product_main.blocks.review.settings.author.label",
+          "default": "Samantha D."
+        },
+        {
+          "type": "text",
+          "id": "rating",
+          "label": "t:sections.shopco_product_row.blocks.row_product.settings.rating.label",
+          "default": "5"
+        },
+        {
+          "type": "richtext",
+          "id": "body",
+          "label": "t:sections.shopco_product_main.blocks.review.settings.body.label",
+          "default": "<p>This product exceeded my expectations. Great quality and fast shipping.</p>"
+        },
+        {
+          "type": "text",
+          "id": "posted_on",
+          "label": "t:sections.shopco_product_main.blocks.review.settings.posted_on.label",
+          "default": "August 14, 2023"
+        },
+        {
+          "type": "checkbox",
+          "id": "verified",
+          "label": "t:sections.shopco_product_main.blocks.review.settings.verified.label",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "faq",
+      "name": "t:sections.shopco_product_main.blocks.faq.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "t:sections.shopco_product_main.blocks.faq.settings.question.label",
+          "default": "What is your return policy?"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "t:sections.shopco_product_main.blocks.faq.settings.answer.label",
+          "default": "<p>We accept returns within 30 days of delivery.</p>"
+        }
+      ]
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}

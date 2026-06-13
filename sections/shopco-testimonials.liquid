@@ -1,0 +1,396 @@
+{% liquid
+  assign cards = section.blocks | where: 'type', 'quote'
+  assign autoplay_ms = section.settings.autoplay_seconds | default: 5 | times: 1000
+%}
+
+<div
+  class="shopco-testimonials full-width"
+  data-shopco-testimonials
+  data-autoplay-ms="{{ autoplay_ms }}"
+>
+  <div class="shopco-testimonials__head-wrap">
+    <div class="shopco-testimonials__inner">
+      <div class="shopco-testimonials__head">
+        {% if section.settings.heading != blank %}
+          <h2 class="shopco-testimonials__heading shopco-display-heading">{{ section.settings.heading | escape }}</h2>
+        {% endif %}
+        <div class="shopco-testimonials__nav">
+          <button
+            type="button"
+            class="shopco-testimonials__arrow"
+            data-shopco-testimonials-prev
+            aria-label="{{ 'sections.shopco_testimonials.prev' | t }}"
+          >
+            <span aria-hidden="true">&#8592;</span>
+          </button>
+          <button
+            type="button"
+            class="shopco-testimonials__arrow"
+            data-shopco-testimonials-next
+            aria-label="{{ 'sections.shopco_testimonials.next' | t }}"
+          >
+            <span aria-hidden="true">&#8594;</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if cards.size > 0 %}
+    <div class="shopco-testimonials__viewport">
+      <div class="shopco-testimonials__track" data-shopco-testimonials-track tabindex="0">
+        <div class="shopco-testimonials__group">
+          {% for block in cards %}
+            {% render 'shopco-testimonial-card', block: block, for_editor: true, stars_uid: block.id %}
+          {% endfor %}
+        </div>
+        <div class="shopco-testimonials__group" aria-hidden="true">
+          {% for block in cards %}
+            {% liquid
+              assign dup_uid = block.id | append: '-dup'
+            %}
+            {% render 'shopco-testimonial-card', block: block, for_editor: false, stars_uid: dup_uid %}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+{% stylesheet %}
+  .shopco-testimonials {
+    padding: 0;
+    background: #ffffff;
+  }
+
+  .shopco-testimonials__head-wrap {
+    padding-inline: var(--page-margin, 1.25rem);
+    padding-block: clamp(2.25rem, 5vw, 3.25rem) 1.25rem;
+  }
+
+  .shopco-testimonials__inner {
+    max-width: var(--page-width, 90rem);
+    margin-inline: auto;
+  }
+
+  .shopco-testimonials__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .shopco-testimonials__heading {
+    margin: 0;
+    font-size: clamp(1.95rem, 4.25vw, 3.05rem);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #000000;
+  }
+
+  .shopco-testimonials__nav {
+    display: flex;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .shopco-testimonials__arrow {
+    width: 2.65rem;
+    height: 2.65rem;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    background: #ffffff;
+    cursor: pointer;
+    font-size: 1.15rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .shopco-testimonials__arrow:focus-visible {
+    outline: 2px solid #000000;
+    outline-offset: 2px;
+  }
+
+  .shopco-testimonials__viewport {
+    width: 100%;
+    overflow: hidden;
+    padding-block: 0 clamp(4rem, 7.5vw, 6rem);
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      #000 1.5%,
+      #000 98.5%,
+      transparent 100%
+    );
+  }
+
+  .shopco-testimonials__track {
+    display: flex;
+    width: 100%;
+    gap: 1.25rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x proximity;
+    scroll-behavior: smooth;
+    padding-inline: max(var(--page-margin, 1.25rem), 0.75rem);
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .shopco-testimonials__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .shopco-testimonials__group {
+    display: flex;
+    gap: 1.25rem;
+    flex-shrink: 0;
+    scroll-snap-align: start;
+  }
+
+  .shopco-testimonials__card {
+    flex: 0 0 min(88vw, 26rem);
+    scroll-snap-align: start;
+    margin: 0;
+    padding: 1.65rem 1.75rem 1.85rem;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 24px;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    min-height: 15.5rem;
+  }
+
+  @media (min-width: 750px) {
+    .shopco-testimonials__card {
+      flex: 0 0 clamp(17.5rem, calc((100vw - 2 * var(--page-margin, 1.25rem) - 2 * 1.25rem) / 3), 28rem);
+    }
+  }
+
+  @media (min-width: 1400px) {
+    .shopco-testimonials__card {
+      flex: 0 0 clamp(22rem, calc((min(100vw, 1600px) - 2 * var(--page-margin, 1.25rem) - 2 * 1.25rem) / 3), 30rem);
+    }
+  }
+
+  .shopco-testimonials__author {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: #000000;
+  }
+
+  .shopco-testimonials__verified {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.15rem;
+    height: 1.15rem;
+    border-radius: 50%;
+    background: #00c950;
+    color: #ffffff;
+    font-size: 0.68rem;
+    line-height: 1;
+  }
+
+  .shopco-testimonials__quote {
+    margin: 0;
+    color: #666666;
+    font-size: 1.05rem;
+    line-height: 1.55;
+  }
+
+  .shopco-testimonials__quote p {
+    margin: 0;
+  }
+
+  .shopco-testimonials .shopco-stars__star svg {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shopco-testimonials__track {
+      flex-wrap: wrap;
+      row-gap: 1.25rem;
+      overflow-x: visible;
+      scroll-snap-type: none;
+      max-width: var(--page-width, 90rem);
+      margin-inline: auto;
+    }
+
+    .shopco-testimonials__group[aria-hidden='true'] {
+      display: none;
+    }
+
+    .shopco-testimonials__viewport {
+      mask-image: none;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    document.querySelectorAll('[data-shopco-testimonials]').forEach(function (root) {
+      var track = root.querySelector('[data-shopco-testimonials-track]');
+      var prev = root.querySelector('[data-shopco-testimonials-prev]');
+      var next = root.querySelector('[data-shopco-testimonials-next]');
+      if (!track) return;
+
+      var group = track.querySelector('.shopco-testimonials__group');
+      var setWidth = 0;
+      var timer = null;
+      var reduceMotion = false;
+
+      try {
+        reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      } catch (e) {}
+
+      function measure() {
+        if (!group) return 0;
+        var trackStyle = window.getComputedStyle(track);
+        var gap = parseFloat(trackStyle.columnGap || trackStyle.gap || '0');
+        if (isNaN(gap)) gap = 20;
+        setWidth = group.offsetWidth + gap;
+        return setWidth;
+      }
+
+      function step() {
+        var card = track.querySelector('.shopco-testimonials__card');
+        if (!card) return 320;
+        var trackStyle = window.getComputedStyle(track);
+        var gap = parseFloat(trackStyle.columnGap || trackStyle.gap || '0');
+        if (isNaN(gap)) gap = 20;
+        return card.getBoundingClientRect().width + gap;
+      }
+
+      function loopScroll() {
+        if (!setWidth) measure();
+        if (setWidth && track.scrollLeft >= setWidth - 8) {
+          track.scrollLeft -= setWidth;
+        }
+      }
+
+      function tick() {
+        if (reduceMotion) return;
+        track.scrollBy({ left: step(), behavior: 'smooth' });
+      }
+
+      function startAutoplay() {
+        if (reduceMotion) return;
+        var ms = parseInt(root.getAttribute('data-autoplay-ms'), 10);
+        if (!ms || ms < 1000) ms = 5000;
+        stopAutoplay();
+        timer = window.setInterval(tick, ms);
+      }
+
+      function stopAutoplay() {
+        if (timer) {
+          window.clearInterval(timer);
+          timer = null;
+        }
+      }
+
+      function onScroll() {
+        loopScroll();
+      }
+
+      measure();
+      window.addEventListener('resize', function () {
+        measure();
+      });
+
+      track.addEventListener('scroll', onScroll, { passive: true });
+
+      if (prev) {
+        prev.addEventListener('click', function () {
+          stopAutoplay();
+          track.scrollBy({ left: -step(), behavior: 'smooth' });
+          window.setTimeout(startAutoplay, 2500);
+        });
+      }
+
+      if (next) {
+        next.addEventListener('click', function () {
+          stopAutoplay();
+          track.scrollBy({ left: step(), behavior: 'smooth' });
+          window.setTimeout(startAutoplay, 2500);
+        });
+      }
+
+      root.addEventListener('mouseenter', stopAutoplay);
+      root.addEventListener('mouseleave', startAutoplay);
+
+      startAutoplay();
+    });
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:sections.shopco_testimonials.name",
+  "tag": "section",
+  "class": "shopco-testimonials-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.shopco_testimonials.settings.heading.label",
+      "default": "OUR HAPPY CUSTOMERS"
+    },
+    {
+      "type": "range",
+      "id": "autoplay_seconds",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "label": "t:sections.shopco_testimonials.settings.autoplay_seconds.label",
+      "default": 5,
+      "info": "t:sections.shopco_testimonials.settings.autoplay_seconds.info"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "quote",
+      "name": "t:sections.shopco_testimonials.blocks.quote.name",
+      "limit": 12,
+      "settings": [
+        {
+          "type": "text",
+          "id": "rating",
+          "label": "t:sections.shopco_testimonials.blocks.quote.settings.rating.label",
+          "default": "5"
+        },
+        {
+          "type": "text",
+          "id": "author",
+          "label": "t:sections.shopco_testimonials.blocks.quote.settings.author.label",
+          "default": "Sarah M."
+        },
+        {
+          "type": "checkbox",
+          "id": "show_verified",
+          "label": "t:sections.shopco_testimonials.blocks.quote.settings.show_verified.label",
+          "default": true
+        },
+        {
+          "type": "richtext",
+          "id": "quote",
+          "label": "t:sections.shopco_testimonials.blocks.quote.settings.quote.label",
+          "default": "<p>I'm blown away by the quality and style of the clothes I received from Shop.co! From casual to trendy, every piece exceeded my expectations.</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.shopco_testimonials.presets.name"
+    }
+  ]
+}
+{% endschema %}

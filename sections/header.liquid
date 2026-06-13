@@ -1,0 +1,530 @@
+{% liquid
+  assign search_id = 'shopco-header-search-' | append: section.id
+%}
+
+<header class="shopco-header full-width">
+  <div class="shopco-header__bar">
+    <div class="shopco-header__drawer" data-shopco-header-drawer>
+      <button
+        type="button"
+        class="shopco-header__drawer-toggle"
+        aria-expanded="false"
+        aria-controls="ShopcoHeaderDrawer-{{ section.id }}"
+        data-drawer-open
+      >
+        <span class="visually-hidden">{{ 'sections.shopco_header.menu' | t }}</span>
+        <span class="shopco-header__burger" aria-hidden="true"></span>
+      </button>
+
+      <div class="shopco-header__drawer-backdrop" data-drawer-backdrop></div>
+
+      <aside
+        id="ShopcoHeaderDrawer-{{ section.id }}"
+        class="shopco-header__drawer-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-label="{{ 'sections.shopco_header.drawer_title' | t }}"
+        aria-hidden="true"
+        tabindex="-1"
+      >
+        <div class="shopco-header__drawer-head">
+          <span class="shopco-header__drawer-title">{{ 'sections.shopco_header.drawer_title' | t }}</span>
+          <button
+            type="button"
+            class="shopco-header__drawer-close"
+            data-drawer-close
+            aria-label="{{ 'sections.shopco_header.drawer_close' | t }}"
+          >
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <nav class="shopco-header__drawer-nav" aria-label="{{ 'sections.shopco_header.menu' | t }}">
+          {% render 'shopco-header-nav-links', menu: section.settings.menu %}
+        </nav>
+      </aside>
+    </div>
+
+    <a class="shopco-header__logo" href="{{ routes.root_url }}">{{ section.settings.logo_text | escape }}</a>
+
+    <nav class="shopco-header__nav" aria-label="{{ 'sections.shopco_header.menu' | t }}">
+      {% render 'shopco-header-nav-links', menu: section.settings.menu %}
+    </nav>
+
+    {% if section.settings.show_search %}
+      <form class="shopco-header__search" action="{{ routes.search_url }}" method="get" role="search">
+        <input type="hidden" name="type" value="product">
+        <label class="visually-hidden" for="{{ search_id }}">{{ 'sections.shopco_header.search_label' | t }}</label>
+        <span class="shopco-header__search-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12.5 11H11.71L11.43 10.73C12.41 9.59 13 8.11 13 6.5C13 2.91 10.09 0 6.5 0C2.91 0 0 2.91 0 6.5C0 10.09 2.91 13 6.5 13C8.11 13 9.59 12.41 10.73 11.43L11 11.71V12.5L16 17.49L17.49 16L12.5 11ZM6.5 11C4.01 11 2 8.99 2 6.5C2 4.01 4.01 2 6.5 2C8.99 2 11 4.01 11 6.5C11 8.99 8.99 11 6.5 11Z" fill="currentColor" fill-opacity="0.45"/>
+          </svg>
+        </span>
+        <input
+          id="{{ search_id }}"
+          class="shopco-header__search-input"
+          type="search"
+          name="q"
+          placeholder="{% if section.settings.search_placeholder != blank %}{{ section.settings.search_placeholder | escape }}{% else %}{{ 'sections.shopco_header.search_placeholder' | t | escape }}{% endif %}"
+          autocomplete="off"
+        >
+      </form>
+    {% endif %}
+
+    <div class="shopco-header__icons">
+      <a class="shopco-header__iconlink" href="{{ routes.cart_url }}" aria-label="{{ 'sections.shopco_header.cart' | t }}">
+        {{ 'icon-cart.svg' | inline_asset_content }}
+        <span class="shopco-header__cart-count-wrap" data-shopco-cart-count-wrap>
+          {% if cart.item_count > 0 %}
+            <span class="shopco-header__cart-count" data-shopco-cart-count>{{ cart.item_count }}</span>
+          {% endif %}
+        </span>
+      </a>
+      {% if shop.customer_accounts_enabled %}
+        <shopify-account>
+          {{ 'icon-account.svg' | inline_asset_content }}
+        </shopify-account>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+{% stylesheet %}
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .shopco-header {
+    position: relative;
+    z-index: 0;
+    background: #ffffff;
+  }
+
+  .shopco-header__bar {
+    max-width: var(--page-width, 90rem);
+    margin-inline: auto;
+    padding-block: max(0.9rem, env(safe-area-inset-top, 0px)) 1rem;
+    padding-inline: max(0.75rem, var(--page-margin, 1.25rem));
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto auto;
+    grid-template-areas:
+      'drawer logo icons'
+      'search search search';
+    align-items: center;
+    column-gap: 0.5rem;
+    row-gap: 0.75rem;
+  }
+
+  .shopco-header__logo {
+    grid-area: logo;
+    justify-self: center;
+    font-weight: 900;
+    font-size: clamp(1.2rem, 5.5vw + 0.2rem, 2.2rem);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #000000;
+    white-space: nowrap;
+    line-height: 1;
+    -webkit-text-stroke: 0.55px #000000;
+    text-shadow:
+      0.45px 0 0 currentColor,
+      -0.45px 0 0 currentColor,
+      0 0.45px 0 currentColor,
+      0 -0.45px 0 currentColor;
+  }
+
+  .shopco-header__nav {
+    display: none;
+  }
+
+  .shopco-header__drawer {
+    grid-area: drawer;
+    justify-self: start;
+    align-self: center;
+    position: relative;
+  }
+
+  .shopco-header__drawer-toggle {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.35rem;
+    border-radius: 8px;
+    color: inherit;
+  }
+
+  .shopco-header__drawer-toggle:focus-visible {
+    outline: 2px solid #000000;
+    outline-offset: 3px;
+  }
+
+  .shopco-header__burger {
+    display: block;
+    width: 1.35rem;
+    height: 2px;
+    background: #000;
+    box-shadow: 0 6px 0 #000, 0 -6px 0 #000;
+    transition: opacity 0.2s ease;
+  }
+
+  .shopco-header__drawer[data-open='true'] .shopco-header__burger {
+    opacity: 0.85;
+  }
+
+  .shopco-header__drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 0.25s ease,
+      visibility 0.25s ease;
+  }
+
+  .shopco-header__drawer[data-open='true'] .shopco-header__drawer-backdrop {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .shopco-header__drawer-panel {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 90;
+    width: min(22rem, 92vw);
+    max-width: 100%;
+    background: #ffffff;
+    box-shadow: 8px 0 32px rgba(0, 0, 0, 0.18);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(-102%);
+    transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    padding: 0;
+    border: none;
+    margin: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .shopco-header__drawer[data-open='true'] .shopco-header__drawer-panel {
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .shopco-header__drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1rem 1rem 0.85rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  .shopco-header__drawer-title {
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+  }
+
+  .shopco-header__drawer-close {
+    border: none;
+    background: #f0f0f0;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    font-size: 1.35rem;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #000000;
+  }
+
+  .shopco-header__drawer-close:focus-visible {
+    outline: 2px solid #000000;
+    outline-offset: 2px;
+  }
+
+  .shopco-header__drawer-nav {
+    padding: 0.5rem 1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .shopco-header__drawer-nav .shopco-header__navlink {
+    display: flex;
+    align-items: center;
+    padding: 0.95rem 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    white-space: normal;
+  }
+
+  .shopco-header__drawer-nav .shopco-header__chev {
+    display: none;
+  }
+
+  body.shopco-header-drawer-open {
+    overflow: hidden;
+  }
+
+  .shopco-header__search {
+    grid-area: search;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    background: #f0f0f0;
+    border-radius: 999px;
+    padding: 0.55rem 1.1rem;
+    width: 100%;
+    min-height: 2.85rem;
+  }
+
+  .shopco-header__search-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    font-size: 0.95rem;
+    outline: none;
+    color: #000000;
+  }
+
+  .shopco-header__search-input::placeholder {
+    color: rgba(0, 0, 0, 0.42);
+  }
+
+  .shopco-header__icons {
+    grid-area: icons;
+    justify-self: end;
+    align-self: center;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .shopco-header__navlink {
+    text-decoration: none;
+    color: #000000;
+    font-size: 0.875rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    white-space: nowrap;
+  }
+
+  .shopco-header__chev {
+    width: 0;
+    height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid #000000;
+    margin-top: 2px;
+    opacity: 0.8;
+  }
+
+  .shopco-header__iconlink {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #000000;
+    text-decoration: none;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .shopco-header__iconlink svg,
+  .shopco-header__icons shopify-account svg {
+    width: 1.7rem;
+    height: 1.7rem;
+  }
+
+  .shopco-header__cart-count-wrap {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    pointer-events: none;
+  }
+
+  .shopco-header__cart-count {
+    position: absolute;
+    top: -0.35rem;
+    right: -0.35rem;
+    min-width: 1.1rem;
+    height: 1.1rem;
+    padding: 0 0.2rem;
+    border-radius: 999px;
+    background: #000;
+    color: #fff;
+    font-size: 0.65rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  @media (min-width: 990px) {
+    .shopco-header__bar {
+      grid-template-areas: none;
+      grid-template-columns: auto auto minmax(18rem, 40vw) auto;
+      grid-template-rows: auto;
+      column-gap: clamp(1.1rem, 2.2vw, 2.25rem);
+      row-gap: 0;
+      padding-block: 1.25rem;
+      padding-inline: var(--page-margin, 1.25rem);
+    }
+
+    .shopco-header__logo {
+      grid-area: auto;
+      grid-column: 1;
+      grid-row: 1;
+      justify-self: start;
+      font-size: clamp(1.35rem, 2.35vw + 0.4rem, 2.2rem);
+    }
+
+    .shopco-header__nav {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: clamp(0.85rem, 1.5vw, 1.75rem);
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .shopco-header__drawer {
+      display: none;
+    }
+
+    .shopco-header__search {
+      grid-column: 3;
+      grid-row: 1;
+      width: 100%;
+      max-width: min(40vw, 42rem);
+      justify-self: stretch;
+      min-height: 3rem;
+      padding-inline: 1.15rem;
+    }
+
+    .shopco-header__icons {
+      grid-column: 4;
+      grid-row: 1;
+      gap: 1.1rem;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    function initHeaderDrawer(root) {
+      var openBtn = root.querySelector('[data-drawer-open]');
+      var backdrop = root.querySelector('[data-drawer-backdrop]');
+      var panel = root.querySelector('.shopco-header__drawer-panel');
+      var closeBtn = root.querySelector('[data-drawer-close]');
+      if (!openBtn || !backdrop || !panel) return;
+
+      var previousFocus = null;
+
+      function setOpen(open) {
+        root.setAttribute('data-open', open ? 'true' : 'false');
+        openBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        panel.setAttribute('aria-hidden', open ? 'false' : 'true');
+        document.body.classList.toggle('shopco-header-drawer-open', open);
+        if (open) {
+          previousFocus = document.activeElement;
+          window.setTimeout(function () {
+            var focusTarget = closeBtn || panel.querySelector('a[href]');
+            if (focusTarget && typeof focusTarget.focus === 'function') focusTarget.focus();
+          }, 50);
+        } else if (previousFocus && typeof previousFocus.focus === 'function') {
+          previousFocus.focus();
+          previousFocus = null;
+        }
+      }
+
+      function onKeydown(e) {
+        if (e.key === 'Escape' && root.getAttribute('data-open') === 'true') {
+          e.preventDefault();
+          setOpen(false);
+        }
+      }
+
+      openBtn.addEventListener('click', function () {
+        setOpen(root.getAttribute('data-open') !== 'true');
+      });
+      backdrop.addEventListener('click', function () {
+        setOpen(false);
+      });
+      if (closeBtn) closeBtn.addEventListener('click', function () {
+        setOpen(false);
+      });
+      document.addEventListener('keydown', onKeydown);
+    }
+
+    document.querySelectorAll('[data-shopco-header-drawer]').forEach(initHeaderDrawer);
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:general.header",
+  "class": "shopco-header-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "logo_text",
+      "label": "t:sections.shopco_header.settings.logo_text.label",
+      "default": "SHOP.CO"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "t:labels.menu",
+      "info": "t:sections.shopco_header.settings.menu.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "label": "t:sections.shopco_header.settings.show_search.label",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "search_placeholder",
+      "label": "t:sections.shopco_header.settings.search_placeholder.label",
+      "info": "t:sections.shopco_header.settings.search_placeholder.info"
+    }
+  ]
+}
+{% endschema %}

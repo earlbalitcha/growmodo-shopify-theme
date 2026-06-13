@@ -1,0 +1,179 @@
+{% comment %}
+  Legal policy pages (privacy, shipping, terms, refund, etc.).
+
+  https://shopify.dev/docs/storefronts/themes/architecture/templates/policy
+{% endcomment %}
+
+<div class="shopco-page-shell shopco-policy full-width">
+  <div class="shopco-page-shell__inner shopco-policy__inner">
+    {% render 'shopco-breadcrumbs', end_title: policy.title %}
+
+    <header class="shopco-policy__header">
+      <h1 class="shopco-policy__title shopco-display-heading">{{ policy.title | escape }}</h1>
+      <p class="shopco-policy__lede">{{ 'sections.shopco_policy.intro' | t }}</p>
+    </header>
+
+    {% if policy.body != blank %}
+      <article class="shopco-policy__card" aria-label="{{ policy.title | escape }}">
+        <div class="shopco-policy__body rte">{{ policy.body }}</div>
+      </article>
+    {% else %}
+      <div class="shopco-policy__card shopco-policy__card--muted">
+        <p class="shopco-policy__empty-title">{{ 'sections.shopco_policy.body_empty' | t }}</p>
+        <p class="shopco-policy__empty-hint">{{ 'sections.shopco_policy.body_hint' | t }}</p>
+        <div class="shopco-policy__actions">
+          <a class="shopco-page-shell__btn" href="{{ routes.all_products_collection_url }}">
+            {{- 'page.continue_shopping' | t -}}
+          </a>
+          {% if pages.contact %}
+            <a class="shopco-page-shell__btn shopco-page-shell__btn--ghost" href="{{ pages.contact.url }}">
+              {{- 'sections.shopco_policy.contact_cta' | t -}}
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% stylesheet %}
+  .shopco-policy {
+    background: linear-gradient(180deg, #f2f0f1 0%, #ffffff 14rem);
+    padding-bottom: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .shopco-policy__inner {
+    max-width: min(var(--page-width, 90rem), 52rem);
+  }
+
+  .shopco-policy__header {
+    margin-bottom: clamp(1.25rem, 3vw, 1.75rem);
+  }
+
+  .shopco-policy__title {
+    margin: 0 0 0.65rem;
+    font-size: clamp(1.75rem, 4.5vw, 2.65rem);
+    letter-spacing: 0.04em;
+    line-height: 1.08;
+    text-transform: uppercase;
+    color: #000000;
+  }
+
+  .shopco-policy__lede {
+    margin: 0;
+    max-width: 40rem;
+    font-size: 1.05rem;
+    line-height: 1.55;
+    color: #555555;
+  }
+
+  .shopco-policy__card {
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 1.25rem;
+    padding: clamp(1.25rem, 4vw, 2.25rem);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.06);
+  }
+
+  .shopco-policy__card--muted {
+    background: #fafafa;
+  }
+
+  .shopco-policy__body {
+    font-size: 1rem;
+    line-height: 1.65;
+    color: #222222;
+  }
+
+  .shopco-policy__body > * + * {
+    margin-top: 0.9rem;
+  }
+
+  .shopco-policy__body h2,
+  .shopco-policy__body h3,
+  .shopco-policy__body h4 {
+    margin: 1.35rem 0 0.5rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-size: clamp(1rem, 2.2vw, 1.15rem);
+    color: #000000;
+  }
+
+  .shopco-policy__body h2:first-child,
+  .shopco-policy__body h3:first-child,
+  .shopco-policy__body h4:first-child {
+    margin-top: 0;
+  }
+
+  .shopco-policy__body ul,
+  .shopco-policy__body ol {
+    margin: 0.5rem 0 0;
+    padding-inline-start: 1.25rem;
+  }
+
+  .shopco-policy__body li + li {
+    margin-top: 0.35rem;
+  }
+
+  .shopco-policy__body a {
+    color: #000000;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .shopco-policy__body a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .shopco-policy__body strong {
+    font-weight: 800;
+    color: #000000;
+  }
+
+  .shopco-policy__body table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 0.95rem;
+  }
+
+  .shopco-policy__body th,
+  .shopco-policy__body td {
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    padding: 0.55rem 0.65rem;
+    text-align: start;
+    vertical-align: top;
+  }
+
+  .shopco-policy__empty-title {
+    margin: 0 0 0.65rem;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: #000000;
+  }
+
+  .shopco-policy__empty-hint {
+    margin: 0 0 1.25rem;
+    font-size: 0.98rem;
+    line-height: 1.55;
+    color: #555555;
+  }
+
+  .shopco-policy__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.shopco_policy.name",
+  "tag": "section",
+  "class": "shopco-page-shell-section",
+  "settings": []
+}
+{% endschema %}

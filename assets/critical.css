@@ -1,0 +1,413 @@
+/** Critical CSS for the theme. This file is included on every page. */
+
+/* Reset styles inspired by https://www.joshwcomeau.com/css/custom-css-reset/ */
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  min-height: 100svh;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html:has(dialog[scroll-lock][open], details[scroll-lock][open]) {
+  overflow: hidden;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+input,
+textarea,
+select {
+  font: inherit;
+  border-radius: var(--style-border-radius-inputs);
+}
+
+select {
+  background-color: var(--color-background);
+  color: currentcolor;
+}
+
+dialog {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+p {
+  text-wrap: pretty;
+}
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  overflow-wrap: break-word;
+}
+
+p:empty {
+  display: none;
+}
+
+:is(p, h1, h2, h3, h4, h5, h6):first-child,
+:empty:first-child + :where(p, h1, h2, h3, h4, h5, h6) {
+  margin-block-start: 0;
+}
+
+:is(p, h1, h2, h3, h4, h5, h6):last-child,
+:where(p, h1, h2, h3, h4, h5, h6) + :has(+ :empty:last-child) {
+  margin-block-end: 0;
+}
+
+/** Theme styles below */
+body {
+  font-family: var(--font-primary--family);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+/** Section layout utilities */
+
+/**
+ * Setup a grid that enables both full-width and constrained layouts
+ * depending on the class of the child elements.
+ *
+ * By default, a minimum content margin is set on the left and right
+ * sides of the section and the content is centered in the viewport to
+ * not exceed the maximum page width.
+ *
+ * When a child element is given the `full-width` class, it will span
+ * the entire viewport.
+ */
+.shopify-section {
+  --content-width: min(
+    calc(var(--page-width) - var(--page-margin) * 2),
+    calc(100% - var(--page-margin) * 2)
+  );
+  --content-margin: minmax(var(--page-margin), 1fr);
+  --content-grid: var(--content-margin) var(--content-width) var(--content-margin);
+
+  /* This is required to make <img> elements work as background images */
+  position: relative;
+  grid-template-columns: var(--content-grid);
+  display: grid;
+  width: 100%;
+}
+
+/* Child elements, by default, are constrained to the central column of the grid. */
+.shopify-section > * {
+  grid-column: 2;
+}
+
+/* Child elements that use the full-width utility class span the entire viewport. */
+.shopify-section > .full-width {
+  grid-column: 1 / -1;
+}
+
+/**
+ * Sticky main header: stick the section wrapper (see header section schema `class`).
+ * Sticky on the inner <header> alone often fails when it is a grid item of .shopify-section.
+ */
+.shopify-section.shopco-header-section {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background-color: #ffffff;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+/**
+ * Product PDP main section: force the first rendered block to span the full
+ * section grid. Some storefronts otherwise constrain the first child to the
+ * center column only, which can clip or collapse wide PDP layouts.
+ */
+.shopify-section.shopco-product-main-section > *:first-child {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+}
+
+/**
+ * Collection (shop) main section: same full-width grid behavior as PDP.
+ */
+.shopify-section.shopco-collection-section > *:first-child {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+}
+
+/**
+ * Cart section: full-width inner layout.
+ */
+.shopify-section.shopco-cart-section > *:first-child {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  overflow: visible;
+}
+
+/**
+ * Accelerated checkout (Shop Pay, Apple Pay, etc.) uses shadow DOM — style via
+ * documented custom properties so buttons align with SHOP.CO pill buttons.
+ * @see https://shopify.dev/docs/storefronts/themes/pricing-payments/accelerated-checkout
+ */
+shopify-accelerated-checkout,
+shopify-accelerated-checkout-cart {
+  --shopify-accelerated-checkout-button-border-radius: 999px;
+  --shopify-accelerated-checkout-button-block-size: 50px;
+  --shopify-accelerated-checkout-button-box-shadow: none;
+  width: 100%;
+}
+
+.shopify-payment-button__button--unbranded {
+  border-radius: 999px !important;
+  min-height: 3.15rem !important;
+  font-weight: 700 !important;
+  font-size: 1.05rem !important;
+  letter-spacing: 0.02em !important;
+  border: none !important;
+  box-shadow: none !important;
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+.shopify-payment-button__button--unbranded:hover:not([disabled]) {
+  background-color: #222222 !important;
+}
+
+.shopify-payment-button__button--branded {
+  border-radius: 999px !important;
+  min-height: 3.15rem !important;
+  box-shadow: none !important;
+}
+
+.shopify-payment-button {
+  width: 100%;
+  max-width: 100%;
+}
+
+/**
+ * SHOP.CO-style section titles (same visual weight as the hero headline).
+ * Pair with section-specific classes for font-size and layout.
+ */
+.shopco-display-heading {
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+  -webkit-text-stroke: 0.85px currentColor;
+  text-shadow:
+    0.75px 0 0 currentColor,
+    -0.75px 0 0 currentColor,
+    0 0.75px 0 currentColor,
+    0 -0.75px 0 currentColor,
+    1.25px 0 0 currentColor,
+    -1.25px 0 0 currentColor,
+    0 1.25px 0 currentColor,
+    0 -1.25px 0 currentColor;
+}
+
+.shopco-display-heading--inverted {
+  -webkit-text-stroke: 0.45px rgba(255, 255, 255, 0.55);
+  text-shadow:
+    0.65px 0 0 rgba(255, 255, 255, 0.35),
+    -0.65px 0 0 rgba(255, 255, 255, 0.35),
+    0 0.65px 0 rgba(255, 255, 255, 0.35),
+    0 -0.65px 0 rgba(255, 255, 255, 0.35),
+    1.1px 0 0 rgba(255, 255, 255, 0.22),
+    -1.1px 0 0 rgba(255, 255, 255, 0.22),
+    0 1.1px 0 rgba(255, 255, 255, 0.22),
+    0 -1.1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/**
+ * SHOP.CO layout for simple system templates (page, search, blog, list-collections, 404).
+ * Matches cart / collection inner width, display headings, and pill CTAs.
+ */
+.shopco-page-shell {
+  padding-block: clamp(1.5rem, 4vw, 3rem);
+  background: #ffffff;
+  color: #000000;
+}
+
+.shopco-page-shell__inner {
+  max-width: var(--page-width, 90rem);
+  margin-inline: auto;
+  padding-inline: var(--page-margin, 1.25rem);
+}
+
+.shopco-page-shell--center .shopco-page-shell__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-height: min(52vh, 32rem);
+  justify-content: center;
+}
+
+.shopco-page-shell__title {
+  margin: 0 0 clamp(1rem, 2.5vw, 1.5rem);
+  font-size: clamp(2rem, 4.5vw, 2.75rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #000000;
+}
+
+.shopco-page-shell--center .shopco-page-shell__title {
+  margin-bottom: clamp(0.75rem, 2vw, 1.25rem);
+}
+
+.shopco-page-shell__lede,
+.shopco-page-shell__status {
+  margin: 0 0 1rem;
+  font-size: 1.05rem;
+  line-height: 1.55;
+  color: #666666;
+  max-width: 36rem;
+}
+
+.shopco-page-shell--center .shopco-page-shell__lede,
+.shopco-page-shell--center .shopco-page-shell__status {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.shopco-page-shell__body.rte {
+  margin-top: 0.25rem;
+  max-width: 48rem;
+  line-height: 1.65;
+  color: #000000;
+}
+
+.shopco-page-shell__body.rte > * + * {
+  margin-top: 0.85rem;
+}
+
+.shopco-page-shell__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 0.35rem;
+}
+
+.shopco-page-shell--center .shopco-page-shell__actions {
+  justify-content: center;
+  margin-top: 0.75rem;
+}
+
+.shopco-page-shell__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 0.95rem 1.5rem;
+  border-radius: 999px;
+  background: #000000;
+  color: #ffffff;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.shopco-page-shell__btn:hover {
+  background: #222222;
+}
+
+.shopco-page-shell__btn:focus-visible {
+  outline: 2px solid #000000;
+  outline-offset: 3px;
+}
+
+.shopco-page-shell__btn--ghost {
+  background: #ffffff;
+  color: #000000;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  font-weight: 600;
+}
+
+.shopco-page-shell__btn--ghost:hover {
+  background: #f7f7f7;
+}
+
+.shopco-page-shell__search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: stretch;
+  margin: 0.35rem 0 1.75rem;
+  max-width: min(100%, 36rem);
+}
+
+@media (max-width: 479px) {
+  .shopco-page-shell__search-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .shopco-page-shell__search-form .shopco-page-shell__btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+.shopco-page-shell__search-field {
+  flex: 1;
+  min-width: min(100%, 14rem);
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: #f0f0f0;
+  border-radius: 999px;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.shopco-page-shell__search-field input[type='search'] {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  font-size: 0.95rem;
+  outline: none;
+  color: #000000;
+}
+
+.shopco-page-shell__search-field input[type='search']::placeholder {
+  color: rgba(0, 0, 0, 0.42);
+}
+
+.shopco-page-shell__results {
+  margin-top: 0.5rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

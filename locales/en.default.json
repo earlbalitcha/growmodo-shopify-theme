@@ -1,0 +1,273 @@
+{
+  "404": {
+    "title": "404",
+    "not_found": "Page not found.",
+    "back_to_shopping": "Back to shopping",
+    "try_search": "Try search"
+  },
+  "blog": {
+    "article_comments": "Comments",
+    "article_metadata_html": "{{ date }} by {{ author }}",
+    "comment_form_body": "Comment",
+    "comment_form_email": "Email",
+    "comment_form_name": "Name",
+    "comment_form_submit": "Post",
+    "comment_form_title": "Add a comment",
+    "empty": "No articles in this blog yet. Add posts in Shopify admin, or check another blog.",
+    "pagination_aria": "Blog pagination"
+  },
+  "cart": {
+    "checkout": "Checkout",
+    "title": "Cart",
+    "update": "Update",
+    "remove": "Remove"
+  },
+  "customers": {
+    "login": {
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "title": "Login"
+    }
+  },
+  "collections": {
+    "title": "Collections",
+    "empty_state": "No collections are published yet. You can still browse all products below.",
+    "index_intro": "Browse every collection in the store. Each card opens the collection so you can shop products grouped the way we curate them.",
+    "toolbar_all_products": "View all products",
+    "toolbar_search": "Search",
+    "toolbar_cart": "Cart",
+    "product_count": "{{ count }} products",
+    "shop_collection": "Open collection",
+    "card_fallback": "Curated products and seasonal edits—tap to explore."
+  },
+  "gift_card": {
+    "add_to_apple_wallet": "Add to Apple Wallet",
+    "card": "Gift card",
+    "expired": "This gift card has expired",
+    "expires_on": "Expires on {{ expires_on }}",
+    "use_at_checkout": "Use this gift card at checkout"
+  },
+  "general": {
+    "accessibility": {
+      "skip_to_content": "Skip to content"
+    },
+    "theme": {
+      "added_to_cart": "Added to cart",
+      "add_to_cart_error": "Something went wrong. Try again.",
+      "cart_updated": "Cart updated",
+      "cart_update_error": "Could not update the cart."
+    }
+  },
+  "password": {
+    "title": "This shop is private",
+    "password": "Password",
+    "enter": "Enter"
+  },
+  "page": {
+    "empty_content": "This page does not have any body content yet. Add text in the Shopify admin page editor.",
+    "continue_shopping": "Browse all products",
+    "empty_contact_cta": "Contact us",
+    "contact": {
+      "intro": "Questions about an order, sizing, or a return? Send a message—we reply as soon as we can.",
+      "success": "Thanks for reaching out. Your message was sent.",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone (optional)",
+      "message": "Message",
+      "submit": "Send message",
+      "search_store": "Search the store",
+      "email_us": "You can also email us at {{ email }}."
+    },
+    "about": {
+      "intro": "SHOP.CO is built around wardrobe staples you can wear on repeat—clean silhouettes, honest materials, and pricing that stays sensible. Use the story below to share how you design, source, and support customers.",
+      "highlight_1_label": "Who we are",
+      "highlight_1_text": "A small team obsessed with fit, fabric, and a storefront that feels calm—not cluttered.",
+      "highlight_2_label": "What we stand for",
+      "highlight_2_text": "Clear photos, real reviews, and support that helps you get the right size the first time.",
+      "highlight_3_label": "How we ship",
+      "highlight_3_text": "Careful packing, quick dispatch, and updates you can trust from checkout to delivery.",
+      "fallback_intro": "We build this storefront around quality basics, honest pricing, and a calm shopping experience—whether you are here for the first drop or a restock.",
+      "card_1_title": "Thoughtful curation",
+      "card_1_body": "Every collection is edited so you see fewer, better options instead of endless noise.",
+      "card_2_title": "Fit-first mindset",
+      "card_2_body": "Clear sizing notes, real product photography, and support if something is not quite right.",
+      "card_3_title": "Straightforward service",
+      "card_3_body": "Fast answers on orders, shipping updates you can trust, and a team that stands behind what we sell.",
+      "shop_cta": "Shop the catalog",
+      "contact_cta": "Contact support",
+      "editor_hint": "Tip: replace this placeholder story anytime in Online Store → Pages → About."
+    }
+  },
+  "search": {
+    "title": "Search",
+    "placeholder": "Search articles, pages, or products",
+    "submit": "Search",
+    "intro": "Search the store for products, pages, and blog posts. Results appear after you submit a query.",
+    "no_results_html": "No results found for {{ terms }}",
+    "results_for_html": "{{ count }} results found for {{ terms }}"
+  },
+  "sections": {
+    "shopco_announcement": {
+      "close": "Close announcement"
+    },
+    "shopco_hero": {
+      "placeholder": "Example hero image"
+    },
+    "shopco_brand_strip": {
+      "empty": "Add logo blocks in the theme editor.",
+      "logo_default_alt": "Brand logo"
+    },
+    "shopco_header": {
+      "menu": "Menu",
+      "drawer_title": "Menu",
+      "drawer_close": "Close menu",
+      "search_label": "Search",
+      "search_placeholder": "Search for products...",
+      "cart": "Cart",
+      "nav": {
+        "shop": "Shop",
+        "on_sale": "On Sale",
+        "new_arrivals": "New Arrivals",
+        "brands": "Brands"
+      },
+      "submenu_for": "Links for {{ title }}"
+    },
+    "shopco_product_row": {
+      "stars_for": "Rating {{ rating }} out of 5. {{ label }}",
+      "catalog_empty": "Choose products or a collection in this section, or add manual product blocks."
+    },
+    "shopco_product_main": {
+      "breadcrumbs_aria": "Breadcrumb",
+      "breadcrumb_home": "Home",
+      "breadcrumb_shop": "Shop",
+      "breadcrumb_sep": ">",
+      "gallery_thumbs_aria": "Product images",
+      "view_image": "View image {{ index }}",
+      "rating_count": "({{ count }})",
+      "option_legend": "{{ option }}",
+      "qty_decrease": "Decrease quantity",
+      "qty_increase": "Increase quantity",
+      "qty_label": "Quantity",
+      "add_to_cart": "Add to cart",
+      "unavailable": "This variant is currently unavailable.",
+      "choose_variant": "Choose a variant",
+      "js_required": "Enable JavaScript to pick options and add this product to the cart.",
+      "tabs_aria": "Product information",
+      "tab_details": "Product details",
+      "tab_reviews": "Rating & reviews",
+      "tab_faq": "FAQs",
+      "details_fallback": "No additional product details yet.",
+      "all_reviews": "All reviews",
+      "sort_latest": "Latest",
+      "write_review": "Write a review",
+      "load_more_reviews": "Load more reviews",
+      "no_reviews": "No reviews yet. Add review blocks in the theme editor.",
+      "posted_on": "Posted on",
+      "review_menu": "Review options",
+      "filter_reviews": "Filter reviews",
+      "sort_label": "Sort reviews",
+      "sort_oldest": "Oldest",
+      "faq_fallback": "No FAQs yet. Add FAQ blocks or a fallback in the theme editor.",
+      "demo_description": "This graphic t-shirt is perfect for any occasion. Crafted from a soft and breathable fabric, it offers comfort and style."
+    },
+    "shopco_collection": {
+      "showing_range": "Showing {{ from }}–{{ to }} of {{ total }}",
+      "sort_label": "Sort products",
+      "sort_prefix": "Sort by:",
+      "sort_manual": "Featured",
+      "sort_best_selling": "Best selling",
+      "sort_title_asc": "Alphabetically, A–Z",
+      "sort_title_desc": "Alphabetically, Z–A",
+      "sort_price_asc": "Price, low to high",
+      "sort_price_desc": "Price, high to low",
+      "sort_created_asc": "Date, old to new",
+      "sort_created_desc": "Date, new to old",
+      "filters_aria": "Collection filters",
+      "filters_title": "Filters",
+      "filters_empty": "Add storefront filters in Shopify admin (Search & Discovery) to show filterable options here. Sorting still works.",
+      "filter_type_hint": "This filter type is managed by Shopify. Use the storefront filter UI or clear filters from the collection URL.",
+      "clear_filters": "Clear all filters",
+      "view_all_in_collection": "View full collection",
+      "no_products": "No products in this collection yet.",
+      "pagination_aria": "Pagination",
+      "pagination_previous": "Previous",
+      "pagination_next": "Next"
+    },
+    "shopco_cart": {
+      "title": "Cart",
+      "empty": "Your cart is empty.",
+      "continue_shopping": "Continue shopping",
+      "remove": "Remove",
+      "update": "Update cart",
+      "subtotal": "Subtotal",
+      "checkout": "Checkout",
+      "quantity_label": "Quantity",
+      "summary_aria": "Order summary",
+      "summary_heading": "Order summary",
+      "summary_note": "Shipping, taxes, and discounts are calculated at checkout."
+    },
+    "shopco_testimonials": {
+      "prev": "Previous testimonials",
+      "next": "Next testimonials",
+      "pause_scroll": "Pause scrolling",
+      "resume_scroll": "Resume scrolling",
+      "verified": "Verified buyer"
+    },
+    "shopco_newsletter": {
+      "success": "Thanks for subscribing.",
+      "email_label": "Email",
+      "placeholder": "Enter your email address",
+      "submit": "Subscribe to Newsletter"
+    },
+    "shopco_policy": {
+      "name": "Policy",
+      "intro": "Below is the official policy text from your Shopify admin. It updates automatically when you change it under Settings → Policies.",
+      "body_empty": "The detailed policy text has not been added in Shopify admin yet.",
+      "body_hint": "Add your legal copy under Settings → Policies in Shopify admin. Customers will see the full text here automatically.",
+      "contact_cta": "Contact us"
+    },
+    "shopco_footer": {
+      "nav_aria": "Footer",
+      "headings": {
+        "company": "COMPANY",
+        "help": "HELP",
+        "faq": "FAQ",
+        "resources": "RESOURCES"
+      },
+      "social": {
+        "twitter": "X (Twitter)",
+        "facebook": "Facebook",
+        "instagram": "Instagram",
+        "github": "GitHub"
+      },
+      "payment_methods": "Accepted payment methods",
+      "links": {
+        "company": {
+          "about": "About",
+          "features": "Features",
+          "works": "Works",
+          "career": "Career"
+        },
+        "help": {
+          "customer_support": "Customer support",
+          "delivery_details": "Delivery details",
+          "terms": "Terms & conditions",
+          "privacy": "Privacy policy"
+        },
+        "faq": {
+          "account": "Account",
+          "manage_deliveries": "Manage deliveries",
+          "orders": "Orders",
+          "payments": "Payments"
+        },
+        "resources": {
+          "ebooks": "Free eBooks",
+          "dev_tutorial": "Development tutorial",
+          "blog": "How to - Blog",
+          "youtube": "Youtube playlist"
+        }
+      }
+    }
+  }
+}

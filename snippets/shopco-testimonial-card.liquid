@@ -1,0 +1,34 @@
+{% doc %}
+  Renders a single testimonial card (stars, author, quote).
+
+  @param {object} block - Section block of type `quote`.
+  @param {boolean} [for_editor] - When true, includes `shopify_attributes` for the theme editor.
+  @param {string} [stars_uid] - Unique fragment for star SVG defs (required for duplicated marquee cards).
+
+  @example
+  {% render 'shopco-testimonial-card', block: block, for_editor: true, stars_uid: block.id %}
+{% enddoc %}
+
+<figure
+  class="shopco-testimonials__card"
+  {% if for_editor %}
+    {{ block.shopify_attributes }}
+  {% endif %}
+>
+  <div class="shopco-testimonials__stars" style="color: #ffc633;">
+    {% liquid
+      assign t_rating = block.settings.rating | replace: ',', '.'
+      assign star_uid = stars_uid | default: block.id
+    %}
+    {% render 'shopco-stars', rating: t_rating, label: block.settings.author, uid: star_uid %}
+  </div>
+  <figcaption class="shopco-testimonials__author">
+    <span class="shopco-testimonials__name">{{ block.settings.author | escape }}</span>
+    {% if block.settings.show_verified %}
+      <span class="shopco-testimonials__verified" aria-label="{{ 'sections.shopco_testimonials.verified' | t }}" title="{{ 'sections.shopco_testimonials.verified' | t }}">&#10003;</span>
+    {% endif %}
+  </figcaption>
+  <blockquote class="shopco-testimonials__quote">
+    {{ block.settings.quote }}
+  </blockquote>
+</figure>

@@ -1,0 +1,20 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "shopco-collection",
+      "settings": {
+        "per_page": 24,
+        "card_background": "#f0f0f0",
+        "card_radius": 20,
+        "muted_text_color": "#999999"
+      }
+    }
+  },
+  "order": ["main"]
+}

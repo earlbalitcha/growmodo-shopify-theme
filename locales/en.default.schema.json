@@ -1,0 +1,657 @@
+{
+  "general": {
+    "404": "Not found",
+    "article": "Article",
+    "block": "Block",
+    "blog": "Blog",
+    "cart": "Cart",
+    "collection": "Collection",
+    "collections": "Collections",
+    "collection_card": "Collection card",
+    "collections_grid": "Collections grid",
+    "colors": "Colors",
+    "column": "Column",
+    "content": "Content",
+    "custom_section": "Custom section",
+    "fonts": "Fonts",
+    "footer": "Footer",
+    "group": "Group",
+    "header": "Header",
+    "layout": "Layout",
+    "main": "Main",
+    "page": "Page",
+    "password": "Password",
+    "primary": "Primary",
+    "product": "Product",
+    "row": "Row",
+    "search": "Search",
+    "secondary": "Secondary",
+    "section": "Section",
+    "settings": "Settings",
+    "sidebar": "Sidebar",
+    "text": "Text",
+    "theme": "Theme",
+    "typography": "Typography"
+  },
+  "labels": {
+    "alignment": "Alignment",
+    "background": "Background",
+    "foreground": "Foreground",
+    "grid_gap": "Grid spacing",
+    "grid_item_width": "Grid item width",
+    "input_corner_radius": "Input corner radius",
+    "layout_direction": "Layout direction",
+    "menu": "Menu",
+    "padding": "Padding",
+    "page_margin": "Page margin",
+    "page_width": "Page width",
+    "show_payment_icons": "Show payment icons",
+    "text_style": "Text style",
+    "text": "Text"
+  },
+  "options": {
+    "alignment": {
+      "left": "Left",
+      "center": "Center",
+      "right": "Right"
+    },
+    "direction": {
+      "horizontal": "Horizontal",
+      "vertical": "Vertical"
+    },
+    "page_width": {
+      "narrow": "Narrow",
+      "wide": "Wide"
+    },
+    "size": {
+      "large": "Large",
+      "small": "Small"
+    },
+    "text_style": {
+      "title": "Title",
+      "subtitle": "Subtitle",
+      "normal": "Normal text"
+    }
+  },
+  "sections": {
+    "figma_template_cover": {
+      "name": "Figma template cover",
+      "presets": {
+        "name": "Figma template cover"
+      },
+      "settings": {
+        "background_color": {
+          "label": "Background"
+        },
+        "text_color": {
+          "label": "Text"
+        },
+        "pill_background_color": {
+          "label": "Pill background"
+        },
+        "min_height": {
+          "label": "Minimum height"
+        },
+        "padding_vertical": {
+          "label": "Vertical padding"
+        },
+        "heading_max_width": {
+          "label": "Content max width"
+        },
+        "heading_line_1": {
+          "label": "Heading line 1"
+        },
+        "heading_line_2": {
+          "label": "Heading line 2"
+        }
+      },
+      "blocks": {
+        "feature_pill": {
+          "name": "Feature pill",
+          "settings": {
+            "label": {
+              "label": "Label"
+            },
+            "show_check": {
+              "label": "Show checkmark"
+            }
+          }
+        }
+      }
+    },
+    "shopco_announcement_bar": {
+      "name": "Announcement bar",
+      "presets": {
+        "name": "Announcement bar"
+      },
+      "settings": {
+        "message": {
+          "label": "Message"
+        },
+        "cta_label": {
+          "label": "Call to action label"
+        },
+        "cta_link": {
+          "label": "Call to action link"
+        },
+        "show_dismiss": {
+          "label": "Allow customers to dismiss"
+        }
+      }
+    },
+    "shopco_hero": {
+      "name": "Shop hero",
+      "presets": {
+        "name": "Shop hero"
+      },
+      "settings": {
+        "image": {
+          "label": "Image",
+          "info": "Overrides the demo asset when set."
+        },
+        "demo_asset_filename": {
+          "label": "Fallback hero image filename",
+          "info": "Theme asset used when no image is selected (for example shopco-hero.jpg)."
+        },
+        "subheading_color": {
+          "label": "Subheading color"
+        },
+        "heading": {
+          "label": "Heading"
+        },
+        "subheading": {
+          "label": "Subheading"
+        },
+        "button_label": {
+          "label": "Button label"
+        },
+        "button_link": {
+          "label": "Button link",
+          "info": "Used when no featured product is selected. Leave blank to link the first catalog product (then all products)."
+        },
+        "button_product": {
+          "label": "Featured product for button",
+          "info": "When set, the hero button links to this product page (overrides the button link)."
+        },
+        "button_background": {
+          "label": "Button background"
+        },
+        "button_text_color": {
+          "label": "Button text"
+        },
+        "corner_radius": {
+          "label": "Image corner radius"
+        },
+        "column_gap": {
+          "label": "Column gap"
+        },
+        "heading_max_width": {
+          "label": "Heading column max width"
+        },
+        "brand_row_padding": {
+          "label": "Brand bar vertical padding"
+        },
+        "brand_logo_gap": {
+          "label": "Brand bar logo spacing"
+        }
+      },
+      "blocks": {
+        "stat": {
+          "name": "Statistic",
+          "settings": {
+            "value": {
+              "label": "Value"
+            },
+            "label": {
+              "label": "Description"
+            }
+          }
+        },
+        "hero_wordmark": {
+          "name": "Brand wordmark",
+          "settings": {
+            "text": {
+              "label": "Text"
+            },
+            "type_style": {
+              "label": "Style",
+              "options": {
+                "serif": "Serif",
+                "sans": "Sans-serif"
+              }
+            },
+            "link": {
+              "label": "Link"
+            }
+          }
+        }
+      }
+    },
+    "shopco_brand_strip": {
+      "name": "Brand logo strip",
+      "presets": {
+        "name": "Brand logo strip"
+      },
+      "settings": {
+        "padding_vertical": {
+          "label": "Vertical padding"
+        },
+        "logo_gap": {
+          "label": "Space between logos"
+        },
+        "logo_max_height": {
+          "label": "Logo height"
+        }
+      },
+      "blocks": {
+        "logo": {
+          "name": "Logo",
+          "settings": {
+            "image": {
+              "label": "Image"
+            },
+            "link": {
+              "label": "Link"
+            }
+          }
+        },
+        "wordmark": {
+          "name": "Text logo",
+          "settings": {
+            "text": {
+              "label": "Text"
+            },
+            "type_style": {
+              "label": "Style",
+              "options": {
+                "serif": "Serif",
+                "sans": "Sans-serif"
+              }
+            },
+            "link": {
+              "label": "Link"
+            }
+          }
+        }
+      }
+    },
+    "shopco_header": {
+      "settings": {
+        "logo_text": {
+          "label": "Logo text"
+        },
+        "menu": {
+          "info": "When empty, Shop, On Sale, New Arrivals, and Brands appear as demo links."
+        },
+        "show_search": {
+          "label": "Show search"
+        },
+        "search_placeholder": {
+          "label": "Search placeholder",
+          "info": "Leave blank to use the default translation."
+        }
+      }
+    },
+    "shopco_collection": {
+      "name": "SHOP.CO collection",
+      "settings": {
+        "per_page": {
+          "label": "Products per page"
+        },
+        "card_background": {
+          "label": "Card image background"
+        },
+        "card_radius": {
+          "label": "Card corner radius"
+        },
+        "muted_text_color": {
+          "label": "Muted text"
+        }
+      }
+    },
+    "shopco_cart": {
+      "name": "SHOP.CO cart"
+    },
+    "shopco_product_main": {
+      "name": "SHOP.CO product",
+      "settings": {
+        "media_radius": {
+          "label": "Image corner radius"
+        },
+        "media_background": {
+          "label": "Image area background"
+        },
+        "muted_color": {
+          "label": "Muted text color"
+        },
+        "fallback_rating": {
+          "label": "Fallback star rating",
+          "info": "Shown when product review metafields are not set (0–5)."
+        },
+        "fallback_review_count": {
+          "label": "Fallback review count",
+          "info": "Shown next to the rating when review count metafield is not set."
+        },
+        "details_extra": {
+          "label": "Product details tab content",
+          "info": "Optional rich text for the Product details tab. If empty, the product description is used."
+        },
+        "faq_fallback": {
+          "label": "FAQ tab fallback"
+        },
+        "write_review_url": {
+          "label": "Write a review link"
+        },
+        "show_dynamic_checkout": {
+          "label": "Show dynamic checkout buttons"
+        }
+      },
+      "blocks": {
+        "review": {
+          "name": "Review",
+          "settings": {
+            "author": {
+              "label": "Reviewer name"
+            },
+            "body": {
+              "label": "Review text"
+            },
+            "posted_on": {
+              "label": "Posted on (display text)"
+            },
+            "verified": {
+              "label": "Show verified badge"
+            }
+          }
+        },
+        "faq": {
+          "name": "FAQ item",
+          "settings": {
+            "question": {
+              "label": "Question"
+            },
+            "answer": {
+              "label": "Answer"
+            }
+          }
+        }
+      }
+    },
+    "shopco_product_row": {
+      "name": "Product row",
+      "presets": {
+        "new_arrivals": {
+          "name": "New arrivals row"
+        },
+        "top_selling": {
+          "name": "Top selling row"
+        }
+      },
+      "settings": {
+        "section_background": {
+          "label": "Section background"
+        },
+        "heading": {
+          "label": "Heading"
+        },
+        "view_all_label": {
+          "label": "View all label"
+        },
+        "view_all_url": {
+          "label": "View all link"
+        },
+        "products": {
+          "label": "Products",
+          "info": "When set, these products are shown first (overrides collection and blocks)."
+        },
+        "collection": {
+          "label": "Collection",
+          "info": "Used when the product list above is empty. Shows products from this collection."
+        },
+        "max_products": {
+          "label": "Maximum products to show"
+        },
+        "product_offset": {
+          "label": "Skip first products",
+          "info": "Use with one collection on multiple rows (for example 0 for the first row and 4 for the second)."
+        },
+        "fallback_rating": {
+          "label": "Fallback star rating",
+          "info": "Shown when a product has no reviews rating metafield (0–5)."
+        },
+        "card_background": {
+          "label": "Card background"
+        },
+        "card_radius": {
+          "label": "Card corner radius"
+        },
+        "muted_text_color": {
+          "label": "Muted text"
+        },
+        "star_color": {
+          "label": "Star color"
+        },
+        "sale_color": {
+          "label": "Sale text"
+        },
+        "badge_background": {
+          "label": "Sale badge background"
+        }
+      },
+      "blocks": {
+        "row_product": {
+          "name": "Product",
+          "settings": {
+            "image": {
+              "label": "Image"
+            },
+            "demo_asset": {
+              "label": "Demo image filename",
+              "info": "Theme asset filename (for example shopco-product-1.jpg) when no image is selected."
+            },
+            "demo_image_url": {
+              "label": "Demo image URL",
+              "info": "Optional https image URL when no theme image is selected (for example a CDN or design export). Must start with https://."
+            },
+            "title": {
+              "label": "Title"
+            },
+            "rating": {
+              "label": "Rating (0–5)"
+            },
+            "price": {
+              "label": "Price"
+            },
+            "compare_at_price": {
+              "label": "Compare-at price"
+            },
+            "discount_percent": {
+              "label": "Discount percent"
+            },
+            "url": {
+              "label": "Link"
+            }
+          }
+        }
+      }
+    },
+    "shopco_dress_style": {
+      "name": "Browse by dress style",
+      "presets": {
+        "name": "Browse by dress style"
+      },
+      "settings": {
+        "heading": {
+          "label": "Heading"
+        },
+        "collection": {
+          "label": "Collection",
+          "info": "When a tile has no product picked, the tile uses the product at the same position from this collection (first tile uses the first product, and so on)."
+        },
+        "container_background": {
+          "label": "Container background"
+        },
+        "container_radius": {
+          "label": "Container radius"
+        },
+        "card_radius": {
+          "label": "Card radius"
+        },
+        "gap": {
+          "label": "Gap"
+        }
+      },
+      "blocks": {
+        "style_tile": {
+          "name": "Style tile",
+          "settings": {
+            "width": {
+              "label": "Width on desktop",
+              "options": {
+                "narrow": "Narrow (2 of 5 columns)",
+                "wide": "Wide (3 of 5 columns)"
+              }
+            },
+            "label": {
+              "label": "Label"
+            },
+            "product": {
+              "label": "Product",
+              "info": "Optional. Overrides the collection image and link for this tile."
+            },
+            "image": {
+              "label": "Image"
+            },
+            "demo_asset": {
+              "label": "Demo image filename",
+              "info": "Theme asset filename when no image is selected."
+            },
+            "url": {
+              "label": "Link"
+            }
+          }
+        }
+      }
+    },
+    "shopco_testimonials": {
+      "name": "Testimonials",
+      "presets": {
+        "name": "Testimonials"
+      },
+      "settings": {
+        "heading": {
+          "label": "Heading"
+        },
+        "autoplay_seconds": {
+          "label": "Autoplay interval",
+          "info": "Seconds between automatic scroll steps. Arrows still work and briefly pause autoplay."
+        }
+      },
+      "blocks": {
+        "quote": {
+          "name": "Quote",
+          "settings": {
+            "rating": {
+              "label": "Rating"
+            },
+            "author": {
+              "label": "Author"
+            },
+            "show_verified": {
+              "label": "Show verified badge"
+            },
+            "quote": {
+              "label": "Quote"
+            }
+          }
+        }
+      }
+    },
+    "shopco_newsletter": {
+      "name": "Newsletter banner",
+      "presets": {
+        "name": "Newsletter banner"
+      },
+      "settings": {
+        "heading": {
+          "label": "Heading"
+        },
+        "field_background": {
+          "label": "Field background"
+        },
+        "radius": {
+          "label": "Banner radius"
+        }
+      }
+    },
+    "shopco_footer": {
+      "name": "Footer",
+      "settings": {
+        "newsletter_header": {
+          "content": "Newsletter banner"
+        },
+        "show_newsletter": {
+          "label": "Show newsletter banner above footer"
+        },
+        "main_header": {
+          "content": "Footer"
+        },
+        "logo_text": {
+          "label": "Logo text"
+        },
+        "description": {
+          "label": "Description"
+        },
+        "social_twitter": {
+          "label": "X (Twitter) URL"
+        },
+        "social_facebook": {
+          "label": "Facebook URL"
+        },
+        "social_instagram": {
+          "label": "Instagram URL"
+        },
+        "social_github": {
+          "label": "GitHub URL"
+        },
+        "menu_company": {
+          "label": "Company menu",
+          "info": "If empty, the theme shows default links: About, Features, Works, and Career."
+        },
+        "menu_help": {
+          "label": "Help menu",
+          "info": "If empty, the theme shows default links for support, delivery, terms, and privacy."
+        },
+        "menu_faq": {
+          "label": "FAQ menu",
+          "info": "If empty, the theme shows default account, delivery, orders, and payments links."
+        },
+        "menu_resources": {
+          "label": "Resources menu",
+          "info": "If empty, the theme shows default resources including blog and external learning links."
+        },
+        "copyright_text": {
+          "label": "Copyright line"
+        }
+      }
+    },
+    "shopco_policy": {
+      "name": "Policy page"
+    },
+    "collections_index": {
+      "settings": {
+        "intro": {
+          "label": "Collections intro",
+          "info": "Optional text below the page title. Leave blank to use the default theme copy."
+        },
+        "show_product_count": {
+          "label": "Show product count on cards"
+        },
+        "card_min_width": {
+          "label": "Minimum card width (desktop grid)"
+        }
+      }
+    }
+  }
+}
+

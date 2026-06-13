@@ -1,0 +1,159 @@
+{% doc %}
+  Renders the storefront contact form with SHOP.CO-style fields (pill inputs, clear labels).
+
+  @example
+  {% render 'shopco-contact-form' %}
+{% enddoc %}
+
+<div class="shopco-contact">
+  {% form 'contact', class: 'shopco-contact__form' %}
+    {% if form.posted_successfully? %}
+      <p class="shopco-contact__success" tabindex="-1">
+        {{ 'page.contact.success' | t }}
+      </p>
+    {% endif %}
+
+    {% if form.errors %}
+      <div class="shopco-contact__errors" role="alert">
+        {{ form.errors | default_errors }}
+      </div>
+    {% endif %}
+
+    <div class="shopco-contact__grid">
+      <div class="shopco-contact__field">
+        <label class="shopco-contact__label" for="ContactForm-name">{{ 'page.contact.name' | t }}</label>
+        <input
+          class="shopco-contact__input"
+          type="text"
+          id="ContactForm-name"
+          name="contact[name]"
+          value="{{ form.name }}"
+          autocomplete="name"
+          required
+        >
+      </div>
+
+      <div class="shopco-contact__field">
+        <label class="shopco-contact__label" for="ContactForm-email">{{ 'page.contact.email' | t }}</label>
+        <input
+          class="shopco-contact__input"
+          type="email"
+          id="ContactForm-email"
+          name="contact[email]"
+          value="{{ form.email }}"
+          autocomplete="email"
+          required
+        >
+      </div>
+
+      <div class="shopco-contact__field shopco-contact__field--full">
+        <label class="shopco-contact__label" for="ContactForm-phone">{{ 'page.contact.phone' | t }}</label>
+        <input
+          class="shopco-contact__input"
+          type="tel"
+          id="ContactForm-phone"
+          name="contact[phone]"
+          value="{{ form.phone }}"
+          autocomplete="tel"
+        >
+      </div>
+
+      <div class="shopco-contact__field shopco-contact__field--full">
+        <label class="shopco-contact__label" for="ContactForm-body">{{ 'page.contact.message' | t }}</label>
+        <textarea
+          class="shopco-contact__textarea"
+          id="ContactForm-body"
+          name="contact[body]"
+          rows="6"
+          required
+        >{{ form.body }}</textarea>
+      </div>
+    </div>
+
+    <button type="submit" class="shopco-contact__submit shopco-page-shell__btn">
+      {{ 'page.contact.submit' | t }}
+    </button>
+  {% endform %}
+</div>
+
+{% stylesheet %}
+  .shopco-contact {
+    margin-top: 0.5rem;
+    max-width: 40rem;
+  }
+
+  .shopco-contact__form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .shopco-contact__success {
+    margin: 0;
+    padding: 1rem 1.15rem;
+    border-radius: 1rem;
+    background: rgba(0, 160, 80, 0.1);
+    border: 1px solid rgba(0, 120, 60, 0.2);
+    color: #0a5c2f;
+    font-weight: 600;
+  }
+
+  .shopco-contact__errors {
+    font-size: 0.95rem;
+  }
+
+  .shopco-contact__grid {
+    display: grid;
+    gap: 1rem 1.25rem;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 600px) {
+    .shopco-contact__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .shopco-contact__field--full {
+    grid-column: 1 / -1;
+  }
+
+  .shopco-contact__label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #666666;
+    margin-bottom: 0.4rem;
+  }
+
+  .shopco-contact__input,
+  .shopco-contact__textarea {
+    width: 100%;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 999px;
+    padding: 0.65rem 1.1rem;
+    font-size: 1rem;
+    background: #fafafa;
+    color: #000000;
+  }
+
+  .shopco-contact__textarea {
+    border-radius: 1.1rem;
+    resize: vertical;
+    min-height: 8rem;
+    line-height: 1.5;
+  }
+
+  .shopco-contact__input:focus,
+  .shopco-contact__textarea:focus {
+    outline: 2px solid #000000;
+    outline-offset: 2px;
+    background: #ffffff;
+  }
+
+  .shopco-contact__submit {
+    align-self: flex-start;
+  }
+{% endstylesheet %}

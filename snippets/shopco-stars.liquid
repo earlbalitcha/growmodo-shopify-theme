@@ -1,0 +1,87 @@
+{% doc %}
+  Renders a row of up to five stars from a 0–5 rating (supports half stars).
+
+  @param {number} rating - Average rating (e.g. 4.5)
+  @param {string} [label] - Visually hidden label for screen readers
+  @param {string} [uid] - Unique id fragment for SVG defs (e.g. block.id)
+
+  @example
+  {% render 'shopco-stars', rating: 4.5, label: product.title, uid: block.id %}
+{% enddoc %}
+
+{% liquid
+  assign r = rating | default: 0 | plus: 0
+  if r > 5
+    assign r = 5
+  endif
+  if r < 0
+    assign r = 0
+  endif
+  assign label_text = label | default: ''
+  assign uid = uid | default: 's'
+%}
+
+<span class="shopco-stars" role="img" aria-label="{{ 'sections.shopco_product_row.stars_for' | t: rating: r, label: label_text }}">
+  {% assign parts = '1,2,3,4,5' | split: ',' %}
+  {% for part in parts %}
+    {% assign idx = forloop.index %}
+    {% assign idx_float = idx | times: 1.0 %}
+    {% if r >= idx_float %}
+      <span class="shopco-stars__star shopco-stars__star--full" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+          <path d="M9 0L11.02 6.26H18L12.49 10.13L14.51 16.39L9 12.52L3.49 16.39L5.51 10.13L0 6.26H6.98L9 0Z" fill="currentColor"/>
+        </svg>
+      </span>
+    {% else %}
+      {% assign prev = idx | minus: 1 %}
+      {% assign prev_float = prev | times: 1.0 %}
+      {% assign half_threshold = prev_float | plus: 0.5 %}
+      {% if r >= half_threshold %}
+        <span class="shopco-stars__star shopco-stars__star--half" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+            <defs>
+              <linearGradient id="shopco-half-{{ uid }}-{{ forloop.index }}" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="50%" stop-color="currentColor"/>
+                <stop offset="50%" stop-color="#E5E5E5"/>
+              </linearGradient>
+            </defs>
+            <path d="M9 0L11.02 6.26H18L12.49 10.13L14.51 16.39L9 12.52L3.49 16.39L5.51 10.13L0 6.26H6.98L9 0Z" fill="url(#shopco-half-{{ uid }}-{{ forloop.index }})"/>
+          </svg>
+        </span>
+      {% else %}
+        <span class="shopco-stars__star shopco-stars__star--empty" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+            <path d="M9 0L11.02 6.26H18L12.49 10.13L14.51 16.39L9 12.52L3.49 16.39L5.51 10.13L0 6.26H6.98L9 0Z" fill="currentColor" fill-opacity="0.18"/>
+          </svg>
+        </span>
+      {% endif %}
+    {% endif %}
+  {% endfor %}
+</span>
+
+{% stylesheet %}
+  .shopco-stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    color: #ffc633;
+  }
+
+  .shopco-stars__star {
+    display: inline-flex;
+    line-height: 0;
+  }
+
+  .shopco-stars__star svg {
+    display: block;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  @media (min-width: 750px) {
+    .shopco-stars__star svg {
+      width: 1.125rem;
+      height: 1.125rem;
+    }
+  }
+{% endstylesheet %}

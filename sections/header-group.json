@@ -1,0 +1,34 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "type": "header",
+  "name": "t:general.header",
+  "sections": {
+    "announcement": {
+      "type": "shopco-announcement-bar",
+      "settings": {
+        "message": "<p>Sign up and get 20% off to your first order. <a href=\"#\">Sign Up Now</a></p>",
+        "cta_label": "",
+        "cta_link": "",
+        "show_dismiss": true,
+        "background_color": "#000000",
+        "text_color": "#FFFFFF"
+      }
+    },
+    "header": {
+      "type": "header",
+      "settings": {
+        "logo_text": "SHOP.CO",
+        "show_search": true
+      }
+    }
+  },
+  "order": ["announcement", "header"]
+}

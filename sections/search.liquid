@@ -1,0 +1,153 @@
+{% comment %}
+  This section is used in the search template to render search results for
+  products, articles, and pages.
+
+  https://shopify.dev/docs/storefronts/themes/architecture/templates/search
+{% endcomment %}
+
+<div class="shopco-page-shell full-width">
+  <div class="shopco-page-shell__inner">
+    <h1 class="shopco-page-shell__title shopco-display-heading">{{ 'search.title' | t }}</h1>
+
+    {% unless search.performed %}
+      <p class="shopco-page-shell__lede">{{ 'search.intro' | t }}</p>
+    {% endunless %}
+
+    <form class="shopco-page-shell__search-form" action="{{ routes.search_url }}" method="get" role="search">
+      <label class="visually-hidden" for="MainSearch-{{ section.id }}">{{ 'sections.shopco_header.search_label' | t }}</label>
+      <div class="shopco-page-shell__search-field">
+        <input
+          id="MainSearch-{{ section.id }}"
+          type="search"
+          name="q"
+          value="{{ search.terms | escape }}"
+          placeholder="{{ 'search.placeholder' | t }}"
+          autocomplete="off"
+        >
+      </div>
+      <button type="submit" class="shopco-page-shell__btn">{{ 'search.submit' | t }}</button>
+    </form>
+
+    {% if search.performed %}
+      <div class="shopco-page-shell__results">
+        {% if search.results_count == 0 %}
+          <p class="shopco-page-shell__status">{{ 'search.no_results_html' | t: terms: search.terms }}</p>
+          <div class="shopco-page-shell__actions">
+            <a class="shopco-page-shell__btn shopco-page-shell__btn--ghost" href="{{ routes.all_products_collection_url }}">
+              {{- 'page.continue_shopping' | t -}}
+            </a>
+          </div>
+        {% else %}
+          <p class="shopco-page-shell__status">
+            {{ 'search.results_for_html' | t: terms: search.terms, count: search.results_count }}
+          </p>
+
+          <div class="search-results">
+            {% paginate search.results by 20 %}
+              {% for result in search.results %}
+                <div class="search-result">
+                  {% assign featured_image = result.featured_image | default: result.image %}
+                  {% if featured_image %}
+                    {% render 'image', class: 'search-result__image', image: featured_image, url: result.url, width: 400 %}
+                  {% endif %}
+                  <div class="search-result__content">
+                    <p class="search-result__title">
+                      {{ result.title | link_to: result.url }}
+                      {% if result.price %}
+                        <span class="search-result__price">{{ result.price | money_with_currency }}</span>
+                      {% endif %}
+                    </p>
+                  </div>
+                </div>
+              {% endfor %}
+
+              {{ paginate | default_pagination }}
+            {% endpaginate %}
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% stylesheet %}
+  .search-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    gap: 1.25rem;
+    margin-top: 1.25rem;
+  }
+
+  .search-result .image {
+    aspect-ratio: 4 / 3;
+    background: #f0f0f0;
+  }
+
+  .search-result .image > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .search-result {
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 1.1rem;
+    overflow: hidden;
+    background: #fafafa;
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    transition:
+      box-shadow 0.15s ease,
+      border-color 0.15s ease;
+  }
+
+  .search-result:hover {
+    border-color: rgba(0, 0, 0, 0.18);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.06);
+  }
+
+  .search-result__content {
+    padding: 1rem 1.1rem 1.15rem;
+    flex: 1;
+  }
+
+  .search-result__title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .search-result__title a {
+    color: #000000;
+    text-decoration: none;
+  }
+
+  .search-result__title a:hover {
+    text-decoration: underline;
+  }
+
+  .search-result__price {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #666666;
+  }
+
+  .search-results .prev,
+  .search-results .page,
+  .search-results .next {
+    grid-column: 1 / -1;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.search",
+  "tag": "section",
+  "class": "shopco-page-shell-section",
+  "settings": []
+}
+{% endschema %}

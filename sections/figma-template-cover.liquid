@@ -1,0 +1,246 @@
+<div
+  class="figma-template-cover full-width"
+  style="
+    --ftc-bg: {{ section.settings.background_color }};
+    --ftc-fg: {{ section.settings.text_color }};
+    --ftc-pill-bg: {{ section.settings.pill_background_color }};
+    --ftc-min-height: {{ section.settings.min_height }}px;
+    --ftc-padding-y: {{ section.settings.padding_vertical }}px;
+    --ftc-heading-max: {{ section.settings.heading_max_width }}px;
+  "
+>
+  <div class="figma-template-cover__inner">
+    <h1 class="figma-template-cover__heading">
+      <span class="figma-template-cover__heading-line">{{ section.settings.heading_line_1 | escape }}</span>
+      <span class="figma-template-cover__heading-line">{{ section.settings.heading_line_2 | escape }}</span>
+    </h1>
+
+    {% if section.blocks.size > 0 %}
+      <ul class="figma-template-cover__pills" role="list">
+        {% for block in section.blocks %}
+          {% if block.type == 'feature_pill' %}
+            <li
+              class="figma-template-cover__pill"
+              {{ block.shopify_attributes }}
+            >
+              {% if block.settings.show_check %}
+                <span class="figma-template-cover__pill-icon" aria-hidden="true">
+                  <svg width="10" height="8" viewBox="0 0 10 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M1 4L3.5 6.5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+              {% endif %}
+              <span class="figma-template-cover__pill-label">{{ block.settings.label | escape }}</span>
+            </li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+</div>
+
+{% stylesheet %}
+  .figma-template-cover {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--ftc-bg);
+    color: var(--ftc-fg);
+    min-height: var(--ftc-min-height);
+    padding: var(--ftc-padding-y) 1.5rem;
+    text-align: center;
+  }
+
+  .figma-template-cover__inner {
+    max-width: min(100%, var(--ftc-heading-max));
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 2.5rem);
+  }
+
+  .figma-template-cover__heading {
+    font-weight: 700;
+    font-size: clamp(1.75rem, 4vw, 3.25rem);
+    line-height: 1.05;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15em;
+  }
+
+  .figma-template-cover__heading-line {
+    display: block;
+  }
+
+  .figma-template-cover__pills {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem 1rem;
+  }
+
+  .figma-template-cover__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1.1rem 0.55rem 0.65rem;
+    border-radius: 999px;
+    background-color: var(--ftc-pill-bg);
+    font-size: 0.95rem;
+    font-weight: 400;
+    line-height: 1.2;
+  }
+
+  .figma-template-cover__pill-icon {
+    flex-shrink: 0;
+    width: 1.35rem;
+    height: 1.35rem;
+    border-radius: 50%;
+    background-color: var(--ftc-fg);
+    color: var(--ftc-bg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .figma-template-cover__pill-icon svg {
+    width: 0.55rem;
+    height: auto;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.figma_template_cover.name",
+  "tag": "section",
+  "class": "figma-template-cover-section",
+  "settings": [
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:sections.figma_template_cover.settings.background_color.label",
+      "default": "#EDEDED"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:sections.figma_template_cover.settings.text_color.label",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "pill_background_color",
+      "label": "t:sections.figma_template_cover.settings.pill_background_color.label",
+      "default": "#E4E4E4"
+    },
+    {
+      "type": "range",
+      "id": "min_height",
+      "min": 320,
+      "max": 960,
+      "step": 20,
+      "unit": "px",
+      "label": "t:sections.figma_template_cover.settings.min_height.label",
+      "default": 560
+    },
+    {
+      "type": "range",
+      "id": "padding_vertical",
+      "min": 24,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.figma_template_cover.settings.padding_vertical.label",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "heading_max_width",
+      "min": 480,
+      "max": 1200,
+      "step": 20,
+      "unit": "px",
+      "label": "t:sections.figma_template_cover.settings.heading_max_width.label",
+      "default": 960
+    },
+    {
+      "type": "text",
+      "id": "heading_line_1",
+      "label": "t:sections.figma_template_cover.settings.heading_line_1.label",
+      "default": "E-commerce website"
+    },
+    {
+      "type": "text",
+      "id": "heading_line_2",
+      "label": "t:sections.figma_template_cover.settings.heading_line_2.label",
+      "default": "Template (freebie)"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feature_pill",
+      "name": "t:sections.figma_template_cover.blocks.feature_pill.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "t:sections.figma_template_cover.blocks.feature_pill.settings.label.label",
+          "default": "Homepage"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_check",
+          "label": "t:sections.figma_template_cover.blocks.feature_pill.settings.show_check.label",
+          "default": true
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.figma_template_cover.presets.name",
+      "blocks": [
+        {
+          "type": "feature_pill",
+          "settings": {
+            "label": "Homepage"
+          }
+        },
+        {
+          "type": "feature_pill",
+          "settings": {
+            "label": "Product detail page"
+          }
+        },
+        {
+          "type": "feature_pill",
+          "settings": {
+            "label": "Category page"
+          }
+        },
+        {
+          "type": "feature_pill",
+          "settings": {
+            "label": "Cart"
+          }
+        },
+        {
+          "type": "feature_pill",
+          "settings": {
+            "label": "Mobile responsive"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

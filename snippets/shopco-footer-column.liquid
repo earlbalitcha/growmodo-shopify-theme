@@ -1,0 +1,152 @@
+{% doc %}
+  Renders one footer link column from a theme menu, or SHOP.CO-style default links when the menu is unset or has no links.
+
+  @param {linklist} [menu] - Optional link list from footer section settings
+  @param {string} column - company | help | faq | resources
+{% enddoc %}
+
+{% liquid
+  assign use_fallback = false
+  if menu == blank
+    assign use_fallback = true
+  endif
+  if menu != blank
+    if menu.links.size == 0
+      assign use_fallback = true
+    endif
+  endif
+
+  assign first_blog_url = blank
+  if use_fallback
+    for b in blogs
+      assign first_blog_url = b.url
+      break
+    endfor
+  endif
+%}
+
+<div class="shopco-footer__col">
+  {% case column %}
+    {% when 'company' %}
+      <p class="shopco-footer__col-title">{{ 'sections.shopco_footer.headings.company' | t }}</p>
+    {% when 'help' %}
+      <p class="shopco-footer__col-title">{{ 'sections.shopco_footer.headings.help' | t }}</p>
+    {% when 'faq' %}
+      <p class="shopco-footer__col-title">{{ 'sections.shopco_footer.headings.faq' | t }}</p>
+    {% when 'resources' %}
+      <p class="shopco-footer__col-title">{{ 'sections.shopco_footer.headings.resources' | t }}</p>
+  {% endcase %}
+  <ul class="shopco-footer__list" role="list">
+    {% if use_fallback == false %}
+      {% for link in menu.links %}
+        {% liquid
+          assign link_ok = true
+          if link.url == blank
+            assign link_ok = false
+          endif
+          if link.url == '#'
+            assign link_ok = false
+          endif
+        %}
+        <li role="listitem">
+          {% if link_ok %}
+            <a href="{{ link.url }}">{{ link.title | escape }}</a>
+          {% else %}
+            <span class="shopco-footer__link--disabled">{{ link.title | escape }}</span>
+          {% endif %}
+        </li>
+      {% endfor %}
+    {% else %}
+      {% case column %}
+        {% when 'company' %}
+          <li role="listitem">
+            {% if pages.about %}
+              <a href="{{ pages.about.url }}">{{ 'sections.shopco_footer.links.company.about' | t }}</a>
+            {% else %}
+              <span class="shopco-footer__link--disabled">{{ 'sections.shopco_footer.links.company.about' | t }}</span>
+            {% endif %}
+          </li>
+          <li role="listitem">
+            <a href="{{ routes.collections_url }}">{{ 'sections.shopco_footer.links.company.features' | t }}</a>
+          </li>
+          <li role="listitem">
+            <span class="shopco-footer__link--disabled">{{ 'sections.shopco_footer.links.company.works' | t }}</span>
+          </li>
+          <li role="listitem">
+            <span class="shopco-footer__link--disabled">{{ 'sections.shopco_footer.links.company.career' | t }}</span>
+          </li>
+        {% when 'help' %}
+          <li role="listitem">
+            {% if pages.contact %}
+              <a href="{{ pages.contact.url }}">{{ 'sections.shopco_footer.links.help.customer_support' | t }}</a>
+            {% else %}
+              <span class="shopco-footer__link--disabled">{{ 'sections.shopco_footer.links.help.customer_support' | t }}</span>
+            {% endif %}
+          </li>
+          <li role="listitem">
+            {% if shop.shipping_policy.url != blank %}
+              <a href="{{ shop.shipping_policy.url }}">{{ 'sections.shopco_footer.links.help.delivery_details' | t }}</a>
+            {% else %}
+              <a href="{{ routes.all_products_collection_url }}">{{ 'sections.shopco_footer.links.help.delivery_details' | t }}</a>
+            {% endif %}
+          </li>
+          <li role="listitem">
+            {% if shop.terms_of_service.url != blank %}
+              <a href="{{ shop.terms_of_service.url }}">{{ 'sections.shopco_footer.links.help.terms' | t }}</a>
+            {% else %}
+              <span class="shopco-footer__link--disabled">{{ 'sections.shopco_footer.links.help.terms' | t }}</span>
+            {% endif %}
+          </li>
+          <li role="listitem">
+            {% if shop.privacy_policy.url != blank %}
+              <a href="{{ shop.privacy_policy.url }}">{{ 'sections.shopco_footer.links.help.privacy' | t }}</a>
+            {% else %}
+              <span class="shopco-footer__link--disabled">{{ 'sections.shopco_footer.links.help.privacy' | t }}</span>
+            {% endif %}
+          </li>
+        {% when 'faq' %}
+          {% if shop.customer_accounts_enabled %}
+            <li role="listitem">
+              <a href="{{ routes.account_url }}">{{ 'sections.shopco_footer.links.faq.account' | t }}</a>
+            </li>
+            <li role="listitem">
+              <a href="{{ routes.account_addresses_url }}">{{ 'sections.shopco_footer.links.faq.manage_deliveries' | t }}</a>
+            </li>
+            <li role="listitem">
+              <a href="{{ routes.account_url }}">{{ 'sections.shopco_footer.links.faq.orders' | t }}</a>
+            </li>
+          {% else %}
+            <li role="listitem">
+              <span class="shopco-footer__link--disabled">{{ 'sections.shopco_footer.links.faq.account' | t }}</span>
+            </li>
+            <li role="listitem">
+              <span class="shopco-footer__link--disabled">{{ 'sections.shopco_footer.links.faq.manage_deliveries' | t }}</span>
+            </li>
+            <li role="listitem">
+              <span class="shopco-footer__link--disabled">{{ 'sections.shopco_footer.links.faq.orders' | t }}</span>
+            </li>
+          {% endif %}
+          <li role="listitem">
+            <a href="{{ routes.cart_url }}">{{ 'sections.shopco_footer.links.faq.payments' | t }}</a>
+          </li>
+        {% when 'resources' %}
+          <li role="listitem">
+            <span class="shopco-footer__link--disabled">{{ 'sections.shopco_footer.links.resources.ebooks' | t }}</span>
+          </li>
+          <li role="listitem">
+            <a href="https://shopify.dev">{{ 'sections.shopco_footer.links.resources.dev_tutorial' | t }}</a>
+          </li>
+          <li role="listitem">
+            {% if first_blog_url != blank %}
+              <a href="{{ first_blog_url }}">{{ 'sections.shopco_footer.links.resources.blog' | t }}</a>
+            {% else %}
+              <span class="shopco-footer__link--disabled">{{ 'sections.shopco_footer.links.resources.blog' | t }}</span>
+            {% endif %}
+          </li>
+          <li role="listitem">
+            <a href="https://www.youtube.com">{{ 'sections.shopco_footer.links.resources.youtube' | t }}</a>
+          </li>
+      {% endcase %}
+    {% endif %}
+  </ul>
+</div>

@@ -1,0 +1,177 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "shopco-product-main",
+      "blocks": {
+        "r1": {
+          "type": "review",
+          "settings": {
+            "author": "Samantha D.",
+            "rating": "5",
+            "body": "<p>Absolutely love this tee — fabric feels premium and the print has held up after several washes.</p>",
+            "posted_on": "August 14, 2023",
+            "verified": true
+          }
+        },
+        "r2": {
+          "type": "review",
+          "settings": {
+            "author": "Alex M.",
+            "rating": "5",
+            "body": "<p>True to size and the color matches the photos. Shipping was quick and packaging was neat.</p>",
+            "posted_on": "August 12, 2023",
+            "verified": true
+          }
+        },
+        "r3": {
+          "type": "review",
+          "settings": {
+            "author": "Jordan K.",
+            "rating": "4",
+            "body": "<p>Great everyday shirt. I would size up if you prefer a looser streetwear fit.</p>",
+            "posted_on": "August 10, 2023",
+            "verified": true
+          }
+        },
+        "r4": {
+          "type": "review",
+          "settings": {
+            "author": "Priya N.",
+            "rating": "5",
+            "body": "<p>Soft material and clean stitching. Already ordered a second color.</p>",
+            "posted_on": "August 9, 2023",
+            "verified": true
+          }
+        },
+        "r5": {
+          "type": "review",
+          "settings": {
+            "author": "Chris P.",
+            "rating": "4.5",
+            "body": "<p>Solid quality for the price. Washes well with no shrinkage so far.</p>",
+            "posted_on": "August 8, 2023",
+            "verified": false
+          }
+        },
+        "r6": {
+          "type": "review",
+          "settings": {
+            "author": "Taylor R.",
+            "rating": "5",
+            "body": "<p>Looks exactly like the mockup. Compliments every time I wear it.</p>",
+            "posted_on": "August 5, 2023",
+            "verified": true
+          }
+        },
+        "r7": {
+          "type": "review",
+          "settings": {
+            "author": "Jamie L.",
+            "rating": "4",
+            "body": "<p>Nice weight — not too thin. Would love more neutral tones in the future.</p>",
+            "posted_on": "August 3, 2023",
+            "verified": true
+          }
+        },
+        "f1": {
+          "type": "faq",
+          "settings": {
+            "question": "What is your return policy?",
+            "answer": "<p>We accept returns within 30 days of delivery on unworn items with tags attached.</p>"
+          }
+        },
+        "f2": {
+          "type": "faq",
+          "settings": {
+            "question": "How do I choose the right size?",
+            "answer": "<p>Use the size chart on this page. When in doubt, size up for a relaxed fit.</p>"
+          }
+        }
+      },
+      "block_order": ["r1", "r2", "r3", "r4", "r5", "r6", "r7", "f1", "f2"],
+      "settings": {
+        "media_radius": 20,
+        "media_background": "#f0f0f0",
+        "muted_color": "#999999",
+        "star_color": "#ffc633",
+        "sale_color": "#ff3333",
+        "badge_background": "#ffe8e8",
+        "fallback_rating": "4.5",
+        "fallback_review_count": "451",
+        "show_dynamic_checkout": true
+      }
+    },
+    "you_might_like": {
+      "type": "shopco-product-row",
+      "settings": {
+        "section_background": "#ffffff",
+        "heading": "YOU MIGHT ALSO LIKE",
+        "view_all_label": "",
+        "card_background": "#f0f0f0",
+        "card_radius": 20,
+        "muted_text_color": "#999999",
+        "star_color": "#ffc633",
+        "sale_color": "#ff3333",
+        "badge_background": "#ffe8e8"
+      },
+      "blocks": {
+        "p1": {
+          "type": "row_product",
+          "settings": {
+            "demo_image_url": "https://images.unsplash.com/photo-1586790170083-617b881ca179?auto=format&fit=crop&w=700&q=80",
+            "title": "Polo with Contrast Trims",
+            "rating": "4",
+            "price": "$212",
+            "compare_at_price": "$242",
+            "discount_percent": 20,
+            "url": ""
+          }
+        },
+        "p2": {
+          "type": "row_product",
+          "settings": {
+            "demo_image_url": "https://images.unsplash.com/photo-1576566588028-4147f3842e27?auto=format&fit=crop&w=700&q=80",
+            "title": "Gradient Graphic T-shirt",
+            "rating": "3.5",
+            "price": "$145",
+            "compare_at_price": "",
+            "discount_percent": 0,
+            "url": ""
+          }
+        },
+        "p3": {
+          "type": "row_product",
+          "settings": {
+            "demo_image_url": "https://images.unsplash.com/photo-1618354691373-d851c38c8cff?auto=format&fit=crop&w=700&q=80",
+            "title": "Polo with Tipping Details",
+            "rating": "4.5",
+            "price": "$180",
+            "compare_at_price": "",
+            "discount_percent": 0,
+            "url": ""
+          }
+        },
+        "p4": {
+          "type": "row_product",
+          "settings": {
+            "demo_image_url": "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=700&q=80",
+            "title": "Black Striped T-shirt",
+            "rating": "5",
+            "price": "$120",
+            "compare_at_price": "$150",
+            "discount_percent": 30,
+            "url": ""
+          }
+        }
+      },
+      "block_order": ["p1", "p2", "p3", "p4"]
+    }
+  },
+  "order": ["main", "you_might_like"]
+}

@@ -1,0 +1,347 @@
+{% comment %}
+  This section is used in the list-collections template to render a list of
+  collections.
+
+  https://shopify.dev/docs/storefronts/themes/architecture/templates/collection
+{% endcomment %}
+
+{% liquid
+  assign intro_text = section.settings.intro | strip
+  if intro_text == blank
+    assign intro_text = 'collections.index_intro' | t
+  endif
+  assign trail_title = 'collections.title' | t
+  assign show_counts = true
+  if section.settings.show_product_count == false
+    assign show_counts = false
+  endif
+  assign card_min = section.settings.card_min_width | default: 280
+%}
+
+<div class="shopco-collections-index full-width">
+  <div class="shopco-collections-index__hero">
+    <div class="shopco-page-shell__inner shopco-collections-index__hero-inner">
+      {% render 'shopco-breadcrumbs', end_title: trail_title %}
+
+      <div class="shopco-collections-index__hero-copy">
+        <h1 class="shopco-page-shell__title shopco-display-heading">{{ 'collections.title' | t }}</h1>
+        <p class="shopco-collections-index__intro">{{ intro_text }}</p>
+
+        <div class="shopco-collections-index__toolbar">
+          <a class="shopco-page-shell__btn" href="{{ routes.all_products_collection_url }}">
+            {{- 'collections.toolbar_all_products' | t -}}
+          </a>
+          <a class="shopco-page-shell__btn shopco-page-shell__btn--ghost" href="{{ routes.search_url }}">
+            {{- 'collections.toolbar_search' | t -}}
+          </a>
+          <a class="shopco-page-shell__btn shopco-page-shell__btn--ghost" href="{{ routes.cart_url }}">
+            {{- 'collections.toolbar_cart' | t -}}
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="shopco-page-shell__inner shopco-collections-index__main">
+    {% if collections.size > 0 %}
+      <div
+        class="shopco-collections-index__grid collections {{ section.settings.grid_item_width }}"
+        style="--grid-gap: {{ section.settings.grid_gap }}px; --ci-card-size: {{ card_min }}px"
+      >
+        {% for collection in collections %}
+          <a class="collection-card" href="{{ collection.url }}">
+            <div class="collection-card__media">
+              {% if collection.featured_image %}
+                {% render 'image',
+                  class: 'collection-card__image',
+                  image: collection.featured_image,
+                  width: 800,
+                  height: 640,
+                  crop: 'center'
+                %}
+              {% else %}
+                {{ 'product-apparel-2' | placeholder_svg_tag: class: 'collection-card__placeholder' }}
+              {% endif %}
+
+              {% if show_counts %}
+                {% liquid
+                  assign pcount = collection.all_products_count
+                  if pcount == blank
+                    assign pcount = collection.products_count
+                  endif
+                %}
+                {% if pcount != blank %}
+                  <span class="collection-card__badge">{{ 'collections.product_count' | t: count: pcount }}</span>
+                {% endif %}
+              {% endif %}
+            </div>
+
+            <div class="collection-card__content">
+              <div class="collection-card__row">
+                <p class="collection-card__title">{{ collection.title | escape }}</p>
+                <span class="collection-card__cta" aria-hidden="true">→</span>
+              </div>
+
+              {% if collection.description != blank %}
+                <p class="collection-card__excerpt">{{ collection.description | strip_html | truncatewords: 18 }}</p>
+              {% else %}
+                <p class="collection-card__excerpt collection-card__excerpt--muted">{{ 'collections.card_fallback' | t }}</p>
+              {% endif %}
+
+              <span class="collection-card__link-label">{{ 'collections.shop_collection' | t }}</span>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="shopco-collections-index__empty">
+        <p class="shopco-page-shell__lede">{{ 'collections.empty_state' | t }}</p>
+        <div class="shopco-page-shell__actions">
+          <a class="shopco-page-shell__btn" href="{{ routes.all_products_collection_url }}">
+            {{- 'page.continue_shopping' | t -}}
+          </a>
+          <a class="shopco-page-shell__btn shopco-page-shell__btn--ghost" href="{{ routes.search_url }}">
+            {{- 'collections.toolbar_search' | t -}}
+          </a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% stylesheet %}
+  .shopco-collections-index__hero {
+    background: linear-gradient(165deg, #f7f7f7 0%, #ffffff 42%, #f0f0f0 100%);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    padding-block: clamp(1rem, 3vw, 1.75rem) clamp(1.5rem, 4vw, 2.5rem);
+    margin-bottom: clamp(1.25rem, 3vw, 2rem);
+  }
+
+  .shopco-collections-index__hero-inner {
+    max-width: var(--page-width, 90rem);
+    margin-inline: auto;
+    padding-inline: var(--page-margin, 1.25rem);
+  }
+
+  .shopco-collections-index__hero-copy {
+    margin-top: 0.35rem;
+  }
+
+  .shopco-collections-index__intro {
+    margin: 0.65rem 0 0;
+    max-width: 40rem;
+    font-size: 1.05rem;
+    line-height: 1.55;
+    color: #555555;
+  }
+
+  .shopco-collections-index__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 1.25rem;
+  }
+
+  .shopco-collections-index__main {
+    padding-bottom: clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .shopco-collections-index__grid {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(min(var(--ci-card-size, 280px), 100%), 1fr)
+    );
+    gap: var(--grid-gap);
+    margin-top: 0.25rem;
+  }
+
+  .shopco-collections-index__empty {
+    padding-block: clamp(2rem, 5vw, 3rem);
+  }
+
+  .collections--compact {
+    --ci-card-size: 220px;
+  }
+
+  .collections--full {
+    --ci-card-size: 300px;
+  }
+
+  .collection-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    text-decoration: none;
+    color: inherit;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 1.25rem;
+    overflow: hidden;
+    background: #ffffff;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.04);
+    transition:
+      box-shadow 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .collection-card:hover {
+    border-color: rgba(0, 0, 0, 0.2);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.1);
+    transform: translateY(-4px);
+  }
+
+  .collection-card__media {
+    position: relative;
+    aspect-ratio: 5 / 4;
+    background: linear-gradient(180deg, #f5f5f5 0%, #ebebeb 100%);
+    overflow: hidden;
+  }
+
+  .collection-card__media .image {
+    position: absolute;
+    inset: 0;
+  }
+
+  .collection-card__media .image > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .collection-card__placeholder {
+    width: 50%;
+    height: auto;
+    margin: 25% auto;
+    opacity: 0.32;
+  }
+
+  .collection-card__badge {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    z-index: 2;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.35rem 0.65rem;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.78);
+    color: #ffffff;
+  }
+
+  .collection-card__content {
+    padding: 1.1rem 1.2rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    flex: 1;
+    background: #fafafa;
+  }
+
+  .collection-card__row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .collection-card__title {
+    margin: 0;
+    font-size: clamp(1.05rem, 2.2vw, 1.25rem);
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    line-height: 1.15;
+    color: #000000;
+  }
+
+  .collection-card__cta {
+    flex-shrink: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #000000;
+    transition: transform 0.2s ease;
+  }
+
+  .collection-card:hover .collection-card__cta {
+    transform: translateX(3px);
+  }
+
+  .collection-card__excerpt {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    color: #555555;
+  }
+
+  .collection-card__excerpt--muted {
+    color: #888888;
+    font-style: italic;
+  }
+
+  .collection-card__link-label {
+    margin-top: auto;
+    padding-top: 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #000000;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.collections_grid",
+  "tag": "section",
+  "class": "shopco-page-shell-section",
+  "settings": [
+    {
+      "type": "textarea",
+      "id": "intro",
+      "label": "t:sections.collections_index.settings.intro.label",
+      "info": "t:sections.collections_index.settings.intro.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_product_count",
+      "label": "t:sections.collections_index.settings.show_product_count.label",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "card_min_width",
+      "min": 220,
+      "max": 380,
+      "step": 10,
+      "unit": "px",
+      "label": "t:sections.collections_index.settings.card_min_width.label",
+      "default": 280
+    },
+    {
+      "type": "select",
+      "id": "grid_item_width",
+      "label": "t:labels.grid_item_width",
+      "options": [
+        { "value": "collections--compact", "label": "t:options.size.small" },
+        { "value": "collections--full", "label": "t:options.size.large" }
+      ],
+      "default": "collections--full"
+    },
+    {
+      "type": "range",
+      "id": "grid_gap",
+      "label": "t:labels.grid_gap",
+      "min": 8,
+      "max": 48,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    }
+  ],
+  "presets": [{ "name": "t:general.collections_grid" }]
+}
+{% endschema %}

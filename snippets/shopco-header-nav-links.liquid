@@ -1,0 +1,180 @@
+{% doc %}
+  Renders header navigation links from a menu, or demo SHOP.CO-style links when the menu is unset or empty.
+  Top-level links with children render a submenu on desktop (hover / focus) and stacked links in the drawer.
+
+  @param {linklist} [menu] - Navigation menu from the header section; optional.
+
+  @example
+  {% render 'shopco-header-nav-links', menu: section.settings.menu %}
+{% enddoc %}
+
+{% liquid
+  assign show_demo_nav = false
+  if menu == blank
+    assign show_demo_nav = true
+  else
+    if menu.links.size == 0
+      assign show_demo_nav = true
+    endif
+  endif
+%}
+
+{% unless show_demo_nav %}
+  {% for link in menu.links %}
+    {% if link.links != blank and link.links.size > 0 %}
+      <div class="shopco-header__nav-item">
+        <a
+          class="shopco-header__navlink{% if forloop.first %} shopco-header__navlink--primary{% endif %}"
+          href="{{ link.url }}"
+        >
+          {{ link.title | escape }}
+          {% if forloop.first %}
+            <span class="shopco-header__chev" aria-hidden="true"></span>
+          {% endif %}
+        </a>
+        <ul
+          class="shopco-header__submenu"
+          role="list"
+          aria-label="{{ 'sections.shopco_header.submenu_for' | t: title: link.title }}"
+        >
+          {% for child_link in link.links %}
+            <li class="shopco-header__submenu-item">
+              <a class="shopco-header__sublink" href="{{ child_link.url }}">{{ child_link.title | escape }}</a>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% else %}
+      <a
+        class="shopco-header__navlink{% if forloop.first %} shopco-header__navlink--primary{% endif %}"
+        href="{{ link.url }}"
+      >
+        {{ link.title | escape }}
+        {% if forloop.first %}
+          <span class="shopco-header__chev" aria-hidden="true"></span>
+        {% endif %}
+      </a>
+    {% endif %}
+  {% endfor %}
+{% else %}
+  <a
+    class="shopco-header__navlink shopco-header__navlink--primary"
+    href="{{ routes.all_products_collection_url }}"
+  >
+    {{ 'sections.shopco_header.nav.shop' | t }}
+    <span class="shopco-header__chev" aria-hidden="true"></span>
+  </a>
+  <a
+    class="shopco-header__navlink"
+    href="{{ routes.all_products_collection_url }}?sort_by=price-ascending"
+  >
+    {{ 'sections.shopco_header.nav.on_sale' | t }}
+  </a>
+  <a
+    class="shopco-header__navlink"
+    href="{{ routes.all_products_collection_url }}?sort_by=created-descending"
+  >
+    {{ 'sections.shopco_header.nav.new_arrivals' | t }}
+  </a>
+  <a class="shopco-header__navlink" href="{{ routes.collections_url }}">
+    {{ 'sections.shopco_header.nav.brands' | t }}
+  </a>
+{% endunless %}
+
+{% stylesheet %}
+  .shopco-header__nav-item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .shopco-header__submenu {
+    list-style: none;
+    margin: 0;
+    padding: 0.35rem 0;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 12.5rem;
+    margin-top: 0.35rem;
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 0.85rem;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.12);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition:
+      opacity 0.2s ease,
+      visibility 0.2s ease,
+      transform 0.2s ease;
+    z-index: 120;
+  }
+
+  .shopco-header__nav-item:hover .shopco-header__submenu,
+  .shopco-header__nav-item:focus-within .shopco-header__submenu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .shopco-header__submenu-item {
+    margin: 0;
+  }
+
+  .shopco-header__sublink {
+    display: block;
+    padding: 0.55rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #000000;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .shopco-header__sublink:hover,
+  .shopco-header__sublink:focus-visible {
+    background: rgba(0, 0, 0, 0.05);
+  }
+
+  .shopco-header__drawer-nav .shopco-header__nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    padding-bottom: 0.35rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .shopco-header__drawer-nav .shopco-header__nav-item > .shopco-header__navlink {
+    border-bottom: none;
+    padding-bottom: 0.35rem;
+  }
+
+  .shopco-header__drawer-nav .shopco-header__submenu {
+    position: static;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    box-shadow: none;
+    border: none;
+    border-radius: 0;
+    padding: 0 0 0.35rem 0.75rem;
+    margin-top: 0;
+    min-width: 0;
+    background: transparent;
+  }
+
+  .shopco-header__drawer-nav .shopco-header__sublink {
+    padding: 0.45rem 0;
+    white-space: normal;
+    font-weight: 500;
+  }
+
+  .shopco-header__drawer-nav .shopco-header__sublink:hover,
+  .shopco-header__drawer-nav .shopco-header__sublink:focus-visible {
+    background: transparent;
+    text-decoration: underline;
+  }
+{% endstylesheet %}

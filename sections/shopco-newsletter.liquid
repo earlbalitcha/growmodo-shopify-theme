@@ -1,0 +1,219 @@
+<div
+  class="shopco-newsletter full-width"
+  style="
+    --sn-bg: {{ section.settings.background_color }};
+    --sn-fg: {{ section.settings.text_color }};
+    --sn-field-bg: {{ section.settings.field_background }};
+    --sn-radius: {{ section.settings.radius }}px;
+  "
+>
+  <div class="shopco-newsletter__box">
+    {% if section.settings.heading != blank %}
+      <h2 class="shopco-newsletter__heading shopco-display-heading shopco-display-heading--inverted">
+        {{ section.settings.heading | escape }}
+      </h2>
+    {% endif %}
+
+    <div class="shopco-newsletter__form-wrap">
+      {% form 'customer', class: 'shopco-newsletter__form' %}
+        <input type="hidden" name="contact[tags]" value="newsletter">
+
+        {% if form.posted_successfully? %}
+          <p class="shopco-newsletter__success" tabindex="-1" autofocus>
+            {{ 'sections.shopco_newsletter.success' | t }}
+          </p>
+        {% endif %}
+
+        {% if form.errors %}
+          <p class="shopco-newsletter__error" role="alert">
+            {{ form.errors | default_errors }}
+          </p>
+        {% endif %}
+
+        <label class="visually-hidden" for="shopco-newsletter-email-{{ section.id }}">
+          {{ 'sections.shopco_newsletter.email_label' | t }}
+        </label>
+        <div class="shopco-newsletter__field">
+          <span class="shopco-newsletter__icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M2 4H16V14H2V4ZM9 9.5L16 5H2L9 9.5Z" fill="currentColor" fill-opacity="0.45"/>
+            </svg>
+          </span>
+          <input
+            id="shopco-newsletter-email-{{ section.id }}"
+            class="shopco-newsletter__input"
+            type="email"
+            name="contact[email]"
+            value="{{ form.email }}"
+            autocorrect="off"
+            autocapitalize="off"
+            autocomplete="email"
+            placeholder="{{ 'sections.shopco_newsletter.placeholder' | t }}"
+            required
+          >
+        </div>
+
+        <button type="submit" class="shopco-newsletter__submit">
+          {{ 'sections.shopco_newsletter.submit' | t }}
+        </button>
+      {% endform %}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .shopco-newsletter {
+    /* Two-tone band: seam is exactly 50% of this block’s height. Equal
+       vertical padding places the black card’s vertical center on that seam,
+       matching the reference (half on testimonials white, half on footer gray). */
+    background: linear-gradient(
+      180deg,
+      #ffffff 0%,
+      #ffffff 50%,
+      #f0f0f0 50%,
+      #f0f0f0 100%
+    );
+    padding-block: clamp(2rem, 5vw, 3.25rem);
+    padding-inline: var(--page-margin, 1.25rem);
+    margin-top: clamp(-4.25rem, -8vw, -7rem);
+    position: relative;
+    z-index: 4;
+  }
+
+  .shopco-newsletter__box {
+    max-width: min(100%, 1100px);
+    margin-inline: auto;
+    background: var(--sn-bg);
+    color: var(--sn-fg);
+    border-radius: var(--sn-radius);
+    padding: clamp(1.75rem, 4vw, 2.75rem);
+    display: grid;
+    gap: 1.5rem;
+    box-shadow:
+      0 8px 0 rgba(255, 255, 255, 0.06),
+      0 28px 70px rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  @media (min-width: 900px) {
+    .shopco-newsletter__box {
+      grid-template-columns: 1.1fr 0.9fr;
+      align-items: center;
+    }
+  }
+
+  .shopco-newsletter__heading {
+    margin: 0;
+    font-size: clamp(1.9rem, 4vw, 2.85rem);
+    line-height: 1.1;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .shopco-newsletter__form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+  }
+
+  .shopco-newsletter__field {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--sn-field-bg);
+    color: #000000;
+    border-radius: 999px;
+    padding: 0.55rem 1rem;
+  }
+
+  .shopco-newsletter__input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    font-size: 0.95rem;
+    outline: none;
+  }
+
+  .shopco-newsletter__submit {
+    border: none;
+    border-radius: 999px;
+    padding: 0.85rem 1.25rem;
+    background: var(--sn-field-bg);
+    color: #000000;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .shopco-newsletter__success {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .shopco-newsletter__error {
+    margin: 0;
+    color: #ffb4b4;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.shopco_newsletter.name",
+  "tag": "section",
+  "class": "shopco-newsletter-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.shopco_newsletter.settings.heading.label",
+      "default": "STAY UPTO DATE ABOUT OUR LATEST OFFERS"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:labels.background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:labels.foreground",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "field_background",
+      "label": "t:sections.shopco_newsletter.settings.field_background.label",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "range",
+      "id": "radius",
+      "min": 16,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "label": "t:sections.shopco_newsletter.settings.radius.label",
+      "default": 28
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.shopco_newsletter.presets.name"
+    }
+  ]
+}
+{% endschema %}

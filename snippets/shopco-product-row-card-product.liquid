@@ -1,0 +1,91 @@
+{% doc %}
+  Product card for `shopco-product-row` when rendering a real Storefront `product`.
+
+  @param {product} product - Storefront product
+  @param {section} section - Parent section (fallback rating)
+  @param {string} uid - Unique id for star SVGs (e.g. section.id and loop index)
+
+  @example
+  {% render 'shopco-product-row-card-product', product: product, section: section, uid: card_uid %}
+{% enddoc %}
+
+{% liquid
+  assign v = product.selected_or_first_available_variant
+  assign rating_val = product.metafields.reviews.rating.value
+  if rating_val == blank
+    assign rating_val = section.settings.fallback_rating
+  endif
+  if rating_val == blank
+    assign rating_val = '4.5'
+  endif
+  assign discount_pct = 0
+  if v.compare_at_price != blank
+    if v.compare_at_price > v.price
+      assign disc_raw = v.compare_at_price | minus: v.price | times: 100
+      assign discount_pct = disc_raw | divided_by: v.compare_at_price | round
+    endif
+  endif
+%}
+
+<li class="shopco-product-row__card">
+  <a class="shopco-product-row__card-link" href="{{ product.url }}">
+    <div class="shopco-product-row__media">
+      {% if product.featured_image %}
+        {{
+          product.featured_image
+          | image_url: width: 700
+          | image_tag:
+            loading: 'lazy',
+            class: 'shopco-product-row__img',
+            alt: product.featured_image.alt | default: product.title,
+            widths: '400, 600, 700',
+            sizes: '(min-width: 990px) 22vw, 50vw'
+        }}
+        {% if product.images.size > 1 %}
+          {% assign secondary_image = product.images[1] %}
+          {{
+            secondary_image
+            | image_url: width: 700
+            | image_tag:
+              loading: 'lazy',
+              class: 'shopco-product-row__img shopco-product-row__img--secondary',
+              alt: secondary_image.alt | default: product.title,
+              widths: '400, 600, 700',
+              sizes: '(min-width: 990px) 22vw, 50vw'
+          }}
+        {% endif %}
+      {% else %}
+        {{ 'product-apparel-2' | placeholder_svg_tag: class: 'shopco-product-row__placeholder' }}
+      {% endif %}
+    </div>
+
+    <div class="shopco-product-row__meta">
+      <p class="shopco-product-row__title">{{ product.title | escape }}</p>
+
+      <div class="shopco-product-row__rating">
+        <span class="shopco-product-row__stars" style="color: var(--spr-star);">
+          {% liquid
+            assign rating_num = rating_val | replace: ',', '.'
+          %}
+          {% render 'shopco-stars', rating: rating_num, label: product.title, uid: uid %}
+        </span>
+        <span class="shopco-product-row__rating-num">
+          {{- rating_val | replace: ',', '.' -}}
+          <span class="shopco-product-row__rating-suffix">/5</span>
+        </span>
+      </div>
+
+      <div class="shopco-product-row__price-row">
+        <span class="shopco-product-row__price">{{ v.price | money }}</span>
+        {% if v.compare_at_price != blank %}
+          {% if v.compare_at_price > v.price %}
+            <span class="shopco-product-row__compare">{{ v.compare_at_price | money }}</span>
+            {% if discount_pct > 0 %}
+              <span class="shopco-product-row__badge">-{{ discount_pct }}%</span>
+            {% endif %}
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </a>
+</li>

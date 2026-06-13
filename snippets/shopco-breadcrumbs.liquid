@@ -1,0 +1,131 @@
+{% doc %}
+  SHOP.CO-style breadcrumbs for a product detail page or a collection (shop) page.
+
+  @param {product} [product] - The current product (PDP). Omit on collection-only views.
+  @param {collection} [collection] - On PDP: pass the template `collection` so crumbs match `/collections/.../products/...`. On collection templates: pass the current collection.
+  @param {string} [end_title] - When product and collection are omitted, append a final crumb as plain text (e.g. list-collections page title or policy title).
+
+  @example
+  {% render 'shopco-breadcrumbs', product: product, collection: collection %}
+  @example
+    {% render 'shopco-breadcrumbs', collection: collection %}
+  @example
+    {% render 'shopco-breadcrumbs', end_title: page_title %}
+{% enddoc %}
+
+{% liquid
+  assign trail_collection = blank
+  if product != blank
+    if collection != blank
+      assign trail_collection = collection
+    endif
+    if trail_collection == blank
+      for c in product.collections
+        if c.handle == 'frontpage'
+          continue
+        endif
+        if c.handle == 'all'
+          continue
+        endif
+        assign trail_collection = c
+        break
+      endfor
+    endif
+  endif
+%}
+
+<nav class="shopco-breadcrumbs" aria-label="{{ 'sections.shopco_product_main.breadcrumbs_aria' | t }}">
+  <ol class="shopco-breadcrumbs__list" role="list">
+    <li class="shopco-breadcrumbs__item">
+      <a class="shopco-breadcrumbs__link" href="{{ routes.root_url }}">
+        {{- 'sections.shopco_product_main.breadcrumb_home' | t -}}
+      </a>
+    </li>
+    <li class="shopco-breadcrumbs__item">
+      <span class="shopco-breadcrumbs__sep" aria-hidden="true">{{ 'sections.shopco_product_main.breadcrumb_sep' | t }}</span>
+      <a class="shopco-breadcrumbs__link" href="{{ routes.all_products_collection_url }}">
+        {{- 'sections.shopco_product_main.breadcrumb_shop' | t -}}
+      </a>
+    </li>
+
+    {% if product != blank %}
+      {% if trail_collection != blank %}
+        <li class="shopco-breadcrumbs__item">
+          <span class="shopco-breadcrumbs__sep" aria-hidden="true">{{ 'sections.shopco_product_main.breadcrumb_sep' | t }}</span>
+          <a class="shopco-breadcrumbs__link" href="{{ trail_collection.url }}">
+            {{- trail_collection.title | escape -}}
+          </a>
+        </li>
+      {% elsif product.type != blank %}
+        <li class="shopco-breadcrumbs__item">
+          <span class="shopco-breadcrumbs__sep" aria-hidden="true">{{ 'sections.shopco_product_main.breadcrumb_sep' | t }}</span>
+          <a class="shopco-breadcrumbs__link" href="{{ product.type | url_for_type }}">
+            {{- product.type | escape -}}
+          </a>
+        </li>
+      {% endif %}
+      <li class="shopco-breadcrumbs__item">
+        <span class="shopco-breadcrumbs__sep" aria-hidden="true">{{ 'sections.shopco_product_main.breadcrumb_sep' | t }}</span>
+        <span class="shopco-breadcrumbs__current">{{ product.title | escape }}</span>
+      </li>
+    {% elsif collection != blank %}
+      <li class="shopco-breadcrumbs__item">
+        <span class="shopco-breadcrumbs__sep" aria-hidden="true">{{ 'sections.shopco_product_main.breadcrumb_sep' | t }}</span>
+        <span class="shopco-breadcrumbs__current">{{ collection.title | escape }}</span>
+      </li>
+    {% elsif end_title != blank %}
+      <li class="shopco-breadcrumbs__item">
+        <span class="shopco-breadcrumbs__sep" aria-hidden="true">{{ 'sections.shopco_product_main.breadcrumb_sep' | t }}</span>
+        <span class="shopco-breadcrumbs__current">{{ end_title | escape }}</span>
+      </li>
+    {% endif %}
+  </ol>
+</nav>
+
+{% stylesheet %}
+  .shopco-breadcrumbs {
+    max-width: var(--page-width, 90rem);
+    margin-inline: auto;
+    padding-inline: var(--page-margin, 1.25rem);
+    padding-block: 0.85rem 0.15rem;
+  }
+
+  .shopco-breadcrumbs__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem 0.45rem;
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
+    color: #999999;
+  }
+
+  .shopco-breadcrumbs__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .shopco-breadcrumbs__link {
+    color: #999999;
+    text-decoration: none;
+  }
+
+  .shopco-breadcrumbs__link:hover {
+    color: #000000;
+    text-decoration: underline;
+  }
+
+  .shopco-breadcrumbs__current {
+    color: #000000;
+    font-weight: 500;
+  }
+
+  .shopco-breadcrumbs__sep {
+    color: #cccccc;
+    user-select: none;
+  }
+{% endstylesheet %}

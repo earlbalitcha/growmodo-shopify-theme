@@ -1,0 +1,263 @@
+{% liquid
+  assign storage_key = 'shopco-announcement-' | append: section.id
+  assign ann_root_class = 'shopco-announcement full-width'
+  if section.settings.show_dismiss
+    assign ann_root_class = ann_root_class | append: ' shopco-announcement--dismissible'
+  endif
+%}
+
+<div
+  class="{{ ann_root_class }}"
+  style="
+    --sab-bg: {{ section.settings.background_color }};
+    --sab-fg: {{ section.settings.text_color }};
+  "
+  data-shopco-announcement
+  {% if section.settings.show_dismiss %}
+    data-shopco-announcement-dismissible
+    data-storage-key="{{ storage_key | escape }}"
+  {% endif %}
+>
+  {% if section.settings.show_dismiss %}
+    <span class="shopco-announcement__balance" aria-hidden="true"></span>
+  {% endif %}
+
+  <div class="shopco-announcement__content">
+    <div class="shopco-announcement__message">
+      {{ section.settings.message }}
+    </div>
+    {% liquid
+      assign cta_raw = section.settings.cta_link | strip
+      assign cta_ok = false
+      if section.settings.cta_label != blank
+        if cta_raw != blank
+          if cta_raw != '#'
+            if cta_raw != routes.root_url
+              if cta_raw != '/'
+                assign cta_l = cta_raw | downcase
+                if cta_l contains 'http://'
+                  assign cta_ok = true
+                elsif cta_l contains 'https://'
+                  assign cta_ok = true
+                elsif cta_l contains 'mailto:'
+                  assign cta_ok = true
+                else
+                  assign cta_fc = cta_raw | slice: 0
+                  if cta_fc == '/'
+                    assign cta_ok = true
+                  endif
+                endif
+              endif
+            endif
+          endif
+        endif
+      endif
+    %}
+    {% if cta_ok %}
+      <a class="shopco-announcement__cta" href="{{ cta_raw }}">
+        {{ section.settings.cta_label | escape }}
+      </a>
+    {% endif %}
+  </div>
+
+  {% if section.settings.show_dismiss %}
+    <button
+      type="button"
+      class="shopco-announcement__close"
+      aria-label="{{ 'sections.shopco_announcement.close' | t }}"
+      data-shopco-announcement-close
+    >
+      <span aria-hidden="true">&times;</span>
+    </button>
+  {% endif %}
+</div>
+
+{% stylesheet %}
+  .shopco-announcement {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding-inline: max(var(--page-margin, 1.25rem), 0.75rem);
+    padding-block: 0.65rem;
+    padding-top: max(0.65rem, env(safe-area-inset-top, 0px));
+    background-color: var(--sab-bg);
+    color: var(--sab-fg);
+    font-size: clamp(0.8rem, 2.2vw + 0.35rem, 0.875rem);
+    line-height: 1.45;
+  }
+
+  .shopco-announcement.is-dismissed {
+    display: none;
+  }
+
+  .shopco-announcement--dismissible {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+    align-items: center;
+    column-gap: 0.35rem;
+    padding-inline: max(var(--page-margin, 1.25rem), 0.75rem);
+  }
+
+  .shopco-announcement__balance {
+    grid-column: 1;
+    width: 2.75rem;
+    height: 1px;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .shopco-announcement__close {
+    grid-column: 3;
+    justify-self: end;
+    align-self: center;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: 1.25rem;
+    line-height: 1;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.35rem 0.45rem;
+    cursor: pointer;
+    border-radius: var(--style-border-radius-inputs, 4px);
+  }
+
+  .shopco-announcement__close:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  .shopco-announcement__content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem 1rem;
+    text-align: center;
+    min-width: 0;
+  }
+
+  .shopco-announcement--dismissible .shopco-announcement__content {
+    grid-column: 2;
+  }
+
+  .shopco-announcement__message {
+    max-width: 72ch;
+  }
+
+  .shopco-announcement__message p {
+    margin: 0;
+  }
+
+  .shopco-announcement__message a {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    white-space: nowrap;
+  }
+
+  .shopco-announcement__message a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  .shopco-announcement__cta {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 479px) {
+    .shopco-announcement__cta,
+    .shopco-announcement__message a {
+      white-space: normal;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    function initAnnouncement(root) {
+      if (!root.hasAttribute('data-shopco-announcement-dismissible')) return;
+
+      var key = root.getAttribute('data-storage-key');
+      var closeBtn = root.querySelector('[data-shopco-announcement-close]');
+
+      try {
+        if (key && window.sessionStorage.getItem(key) === '1') {
+          root.classList.add('is-dismissed');
+          return;
+        }
+      } catch (e) {}
+
+      if (!closeBtn) return;
+
+      closeBtn.addEventListener('click', function () {
+        root.classList.add('is-dismissed');
+        try {
+          if (key) window.sessionStorage.setItem(key, '1');
+        } catch (e) {}
+      });
+    }
+
+    document.querySelectorAll('[data-shopco-announcement]').forEach(initAnnouncement);
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:sections.shopco_announcement_bar.name",
+  "tag": "aside",
+  "class": "shopco-announcement-bar-section",
+  "settings": [
+    {
+      "type": "richtext",
+      "id": "message",
+      "label": "t:sections.shopco_announcement_bar.settings.message.label",
+      "default": "<p>Sign up and get 20% off to your first order.</p>"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "t:sections.shopco_announcement_bar.settings.cta_label.label",
+      "default": "Sign up now"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "t:sections.shopco_announcement_bar.settings.cta_link.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dismiss",
+      "label": "t:sections.shopco_announcement_bar.settings.show_dismiss.label",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:labels.background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:labels.foreground",
+      "default": "#FFFFFF"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.shopco_announcement_bar.presets.name"
+    }
+  ]
+}
+{% endschema %}

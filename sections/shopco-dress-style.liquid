@@ -1,0 +1,363 @@
+<div
+  class="shopco-dress-style full-width"
+  style="
+    --sds-bg: {{ section.settings.container_background }};
+    --sds-radius: {{ section.settings.container_radius }}px;
+    --sds-gap: {{ section.settings.gap }}px;
+    --sds-card-radius: {{ section.settings.card_radius }}px;
+  "
+>
+  <div class="shopco-dress-style__shell">
+    {% if section.settings.heading != blank %}
+      <h2 class="shopco-dress-style__heading shopco-display-heading">{{ section.settings.heading | escape }}</h2>
+    {% endif %}
+
+    {% assign tiles = section.blocks | where: 'type', 'style_tile' %}
+    {% if tiles.size > 0 %}
+      <div class="shopco-dress-style__bento">
+        {% for block in tiles %}
+          {% liquid
+            assign tile_url = block.settings.url | strip
+            assign tile_product = blank
+            assign bp = block.settings.product
+            if bp != blank
+              assign tile_product = bp
+              assign tile_url = bp.url
+            else
+              assign col = section.settings.collection
+              if col != blank
+                if col.products_count != blank
+                  if col.products_count > 0
+                    assign off = forloop.index0
+                    for p in col.products offset: off limit: 1
+                      assign tile_product = p
+                      assign tile_url = p.url
+                      break
+                    endfor
+                  endif
+                endif
+              endif
+            endif
+            assign tile_clickable = false
+            if tile_product != blank
+              assign tile_clickable = true
+            else
+              if tile_url != blank
+                if tile_url != '#'
+                  if tile_url != routes.root_url
+                    if tile_url != '/'
+                      assign tdl = tile_url | downcase
+                      if tdl contains 'http://'
+                        assign tile_clickable = true
+                      elsif tdl contains 'https://'
+                        assign tile_clickable = true
+                      elsif tdl contains 'mailto:'
+                        assign tile_clickable = true
+                      else
+                        assign tf = tile_url | slice: 0
+                        if tf == '/'
+                          assign tile_clickable = true
+                        endif
+                      endif
+                    endif
+                  endif
+                endif
+              endif
+            endif
+            assign asset_file = block.settings.demo_asset | strip
+            if asset_file != blank
+              if asset_file contains '/'
+                assign asset_file = asset_file | split: '/' | last
+              endif
+            endif
+            assign tile_image = block.settings.image
+            assign tile_picker_ok = false
+            if tile_image != blank
+              if tile_image.width != blank
+                if tile_image.width > 0
+                  assign tile_picker_ok = true
+                endif
+              endif
+            endif
+          %}
+          {% if tile_clickable %}
+            <a
+              class="shopco-dress-style__tile shopco-dress-style__tile--{{ block.settings.width }}"
+              href="{{ tile_url }}"
+              {{ block.shopify_attributes }}
+            >
+          {% else %}
+            <div
+              class="shopco-dress-style__tile shopco-dress-style__tile--{{ block.settings.width }} shopco-dress-style__tile--static"
+              aria-disabled="true"
+              {{ block.shopify_attributes }}
+            >
+          {% endif %}
+            {% if tile_product != blank and tile_product.featured_image != blank %}
+              {{
+                tile_product.featured_image
+                | image_url: width: 1200
+                | image_tag: loading: 'lazy', class: 'shopco-dress-style__img', sizes: '(min-width: 990px) 50vw, 100vw', alt: tile_product.featured_image.alt | default: block.settings.label
+              }}
+            {% elsif tile_picker_ok %}
+              {% liquid
+                assign tile_alt = tile_image.alt
+                if tile_alt == blank
+                  assign tile_alt = block.settings.label
+                endif
+              %}
+              {{
+                tile_image
+                | image_url: width: 1200
+                | image_tag: loading: 'lazy', class: 'shopco-dress-style__img', sizes: '(min-width: 990px) 50vw, 100vw', alt: tile_alt
+              }}
+            {% elsif asset_file != blank %}
+              <img
+                class="shopco-dress-style__img"
+                src="{{ asset_file | asset_url }}"
+                width="900"
+                height="700"
+                loading="lazy"
+                decoding="async"
+                alt="{{ block.settings.label | escape }}"
+              >
+            {% else %}
+              {{ 'lifestyle-2' | placeholder_svg_tag: class: 'shopco-dress-style__img shopco-dress-style__img--placeholder' }}
+            {% endif %}
+            <span class="shopco-dress-style__label">{{ block.settings.label | escape }}</span>
+          {% if tile_clickable %}
+          </a>
+          {% else %}
+          </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% stylesheet %}
+  .shopco-dress-style {
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+    padding-inline: var(--page-margin, 1.25rem);
+    background: #ffffff;
+  }
+
+  .shopco-dress-style__shell {
+    max-width: var(--page-width, 90rem);
+    margin-inline: auto;
+    background: var(--sds-bg);
+    border-radius: var(--sds-radius);
+    padding: clamp(1.75rem, 4vw, 3.5rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+  .shopco-dress-style__heading {
+    margin: 0;
+    text-align: center;
+    font-size: clamp(1.95rem, 4.25vw, 3.05rem);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #000000;
+  }
+
+  .shopco-dress-style__bento {
+    display: grid;
+    gap: var(--sds-gap);
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 750px) {
+    .shopco-dress-style__bento {
+      grid-template-columns: repeat(5, 1fr);
+      grid-auto-rows: minmax(200px, 28vw);
+    }
+
+    .shopco-dress-style__tile--narrow {
+      grid-column: span 2;
+    }
+
+    .shopco-dress-style__tile--wide {
+      grid-column: span 3;
+    }
+  }
+
+  .shopco-dress-style__tile {
+    position: relative;
+    display: block;
+    border-radius: var(--sds-card-radius);
+    overflow: hidden;
+    text-decoration: none;
+    color: #000000;
+    min-height: 200px;
+    isolation: isolate;
+  }
+
+  @media (max-width: 749px) {
+    .shopco-dress-style__tile {
+      aspect-ratio: 4 / 3;
+      min-height: 0;
+    }
+  }
+
+  .shopco-dress-style__img {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transform: scale(1.01);
+  }
+
+  .shopco-dress-style__img--placeholder {
+    object-fit: cover;
+    background: #e8e8e8;
+  }
+
+  .shopco-dress-style__label {
+    position: relative;
+    z-index: 2;
+    display: inline-block;
+    margin: 1.25rem 0 0 1.25rem;
+    font-weight: 800;
+    font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+    letter-spacing: 0.02em;
+  }
+
+  .shopco-dress-style__tile::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0) 42%,
+      rgba(0, 0, 0, 0.18) 100%
+    );
+    pointer-events: none;
+  }
+
+  .shopco-dress-style__tile--static {
+    cursor: default;
+    pointer-events: none;
+  }
+
+  .shopco-dress-style__tile--static::after {
+    opacity: 0.35;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.shopco_dress_style.name",
+  "tag": "section",
+  "class": "shopco-dress-style-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.shopco_dress_style.settings.heading.label",
+      "default": "BROWSE BY DRESS STYLE"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "t:sections.shopco_dress_style.settings.collection.label",
+      "info": "t:sections.shopco_dress_style.settings.collection.info"
+    },
+    {
+      "type": "color",
+      "id": "container_background",
+      "label": "t:sections.shopco_dress_style.settings.container_background.label",
+      "default": "#F0F0F0"
+    },
+    {
+      "type": "range",
+      "id": "container_radius",
+      "min": 16,
+      "max": 56,
+      "step": 2,
+      "unit": "px",
+      "label": "t:sections.shopco_dress_style.settings.container_radius.label",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "min": 8,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "label": "t:sections.shopco_dress_style.settings.card_radius.label",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "min": 8,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "t:sections.shopco_dress_style.settings.gap.label",
+      "default": 20
+    }
+  ],
+  "blocks": [
+    {
+      "type": "style_tile",
+      "name": "t:sections.shopco_dress_style.blocks.style_tile.name",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "select",
+          "id": "width",
+          "label": "t:sections.shopco_dress_style.blocks.style_tile.settings.width.label",
+          "default": "narrow",
+          "options": [
+            { "value": "narrow", "label": "t:sections.shopco_dress_style.blocks.style_tile.settings.width.options.narrow" },
+            { "value": "wide", "label": "t:sections.shopco_dress_style.blocks.style_tile.settings.width.options.wide" }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "t:sections.shopco_dress_style.blocks.style_tile.settings.label.label",
+          "default": "Casual"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "t:sections.shopco_dress_style.blocks.style_tile.settings.product.label",
+          "info": "t:sections.shopco_dress_style.blocks.style_tile.settings.product.info"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:sections.shopco_dress_style.blocks.style_tile.settings.image.label"
+        },
+        {
+          "type": "text",
+          "id": "demo_asset",
+          "label": "t:sections.shopco_dress_style.blocks.style_tile.settings.demo_asset.label",
+          "info": "t:sections.shopco_dress_style.blocks.style_tile.settings.demo_asset.info"
+        },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "t:sections.shopco_dress_style.blocks.style_tile.settings.url.label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.shopco_dress_style.presets.name"
+    }
+  ]
+}
+{% endschema %}

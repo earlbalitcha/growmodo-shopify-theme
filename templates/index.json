@@ -1,0 +1,218 @@
+{
+  "sections": {
+    "shopco-hero": {
+      "type": "shopco-hero",
+      "settings": {
+        "background_color": "#F2F0F1",
+        "text_color": "#000000",
+        "subheading_color": "#666666",
+        "heading": "FIND CLOTHES THAT MATCHES YOUR STYLE",
+        "heading_max_width": 620,
+        "subheading": "<p>Browse through our diverse range of meticulously crafted garments, designed to bring out your individuality and cater to your sense of style.</p>",
+        "button_label": "View product",
+        "button_background": "#000000",
+        "button_text_color": "#FFFFFF",
+        "corner_radius": 24,
+        "column_gap": 48,
+        "demo_asset_filename": "shopco-hero-right.png",
+        "brand_row_padding": 76,
+        "brand_logo_gap": 100
+      },
+      "blocks": {
+        "stat-1": {
+          "type": "stat",
+          "settings": {
+            "value": "200+",
+            "label": "International Brands"
+          }
+        },
+        "stat-2": {
+          "type": "stat",
+          "settings": {
+            "value": "2,000+",
+            "label": "High-Quality Products"
+          }
+        },
+        "stat-3": {
+          "type": "stat",
+          "settings": {
+            "value": "30,000+",
+            "label": "Happy Customers"
+          }
+        },
+        "bw1": { "type": "hero_wordmark", "settings": { "text": "VERSACE", "type_style": "serif" } },
+        "bw2": { "type": "hero_wordmark", "settings": { "text": "ZARA", "type_style": "serif" } },
+        "bw3": { "type": "hero_wordmark", "settings": { "text": "GUCCI", "type_style": "sans" } },
+        "bw4": { "type": "hero_wordmark", "settings": { "text": "PRADA", "type_style": "serif" } },
+        "bw5": { "type": "hero_wordmark", "settings": { "text": "Calvin Klein", "type_style": "sans" } }
+      },
+      "block_order": ["stat-1", "stat-2", "stat-3", "bw1", "bw2", "bw3", "bw4", "bw5"]
+    },
+    "shopco-new-arrivals": {
+      "type": "shopco-product-row",
+      "settings": {
+        "heading": "NEW ARRIVALS",
+        "view_all_label": "View All",
+        "collection": "all",
+        "max_products": 4,
+        "product_offset": 0,
+        "fallback_rating": "4.5",
+        "section_background": "#FFFFFF",
+        "card_background": "#F0F0F0",
+        "card_radius": 20,
+        "muted_text_color": "#999999",
+        "star_color": "#FFC633",
+        "sale_color": "#FF3333",
+        "badge_background": "#FFE8E8"
+      },
+      "blocks": {},
+      "block_order": []
+    },
+    "shopco-top-selling": {
+      "type": "shopco-product-row",
+      "settings": {
+        "heading": "TOP SELLING",
+        "view_all_label": "View All",
+        "collection": "all",
+        "max_products": 4,
+        "product_offset": 4,
+        "fallback_rating": "4.5",
+        "section_background": "#FFFFFF",
+        "card_background": "#F0F0F0",
+        "card_radius": 20,
+        "muted_text_color": "#999999",
+        "star_color": "#FFC633",
+        "sale_color": "#FF3333",
+        "badge_background": "#FFE8E8"
+      },
+      "blocks": {},
+      "block_order": []
+    },
+    "shopco-dress-style": {
+      "type": "shopco-dress-style",
+      "settings": {
+        "heading": "BROWSE BY DRESS STYLE",
+        "collection": "all",
+        "container_background": "#F0F0F0",
+        "container_radius": 40,
+        "card_radius": 20,
+        "gap": 20
+      },
+      "blocks": {
+        "d1": {
+          "type": "style_tile",
+          "settings": {
+            "width": "narrow",
+            "label": "Casual",
+            "url": ""
+          }
+        },
+        "d2": {
+          "type": "style_tile",
+          "settings": {
+            "width": "wide",
+            "label": "Formal",
+            "url": ""
+          }
+        },
+        "d3": {
+          "type": "style_tile",
+          "settings": {
+            "width": "wide",
+            "label": "Party",
+            "url": ""
+          }
+        },
+        "d4": {
+          "type": "style_tile",
+          "settings": {
+            "width": "narrow",
+            "label": "Gym",
+            "url": ""
+          }
+        }
+      },
+      "block_order": ["d1", "d2", "d3", "d4"]
+    },
+    "shopco-testimonials": {
+      "type": "shopco-testimonials",
+      "settings": {
+        "heading": "OUR HAPPY CUSTOMERS",
+        "autoplay_seconds": 5
+      },
+      "blocks": {
+        "q1": {
+          "type": "quote",
+          "settings": {
+            "rating": "5",
+            "author": "Sarah M.",
+            "show_verified": true,
+            "quote": "<p>I'm blown away by the quality and style of the clothes I received from Shop.co! From casual to trendy, every piece exceeded my expectations.</p>"
+          }
+        },
+        "q2": {
+          "type": "quote",
+          "settings": {
+            "rating": "5",
+            "author": "Alex K.",
+            "show_verified": true,
+            "quote": "<p>Finding clothes that align with my personal style used to be a challenge, but Shop.co makes it easy to discover pieces I love.</p>"
+          }
+        },
+        "q3": {
+          "type": "quote",
+          "settings": {
+            "rating": "5",
+            "author": "James L.",
+            "show_verified": true,
+            "quote": "<p>As someone who's always on the lookout for unique fashion pieces, I'm thrilled to have stumbled upon Shop.co. The selection is diverse and on-trend.</p>"
+          }
+        },
+        "q4": {
+          "type": "quote",
+          "settings": {
+            "rating": "4.5",
+            "author": "Morgan P.",
+            "show_verified": true,
+            "quote": "<p>Shipping was quick and the packaging felt premium. I have already placed a second order for the new season.</p>"
+          }
+        },
+        "q5": {
+          "type": "quote",
+          "settings": {
+            "rating": "5",
+            "author": "Priya S.",
+            "show_verified": true,
+            "quote": "<p>Returns were painless and customer support answered within minutes. That alone makes Shop.co my default for basics.</p>"
+          }
+        },
+        "q6": {
+          "type": "quote",
+          "settings": {
+            "rating": "4",
+            "author": "Diego R.",
+            "show_verified": true,
+            "quote": "<p>The fit guides are accurate and the fabrics feel more expensive than the price tag suggests. Highly recommend the denim.</p>"
+          }
+        },
+        "q7": {
+          "type": "quote",
+          "settings": {
+            "rating": "5",
+            "author": "Emma W.",
+            "show_verified": true,
+            "quote": "<p>I love how easy it is to build outfits. The site is fast, the photos are true to color, and checkout is seamless on mobile.</p>"
+          }
+        }
+      },
+      "block_order": ["q1", "q2", "q3", "q4", "q5", "q6", "q7"]
+    }
+  },
+  "order": [
+    "shopco-hero",
+    "shopco-new-arrivals",
+    "shopco-top-selling",
+    "shopco-dress-style",
+    "shopco-testimonials"
+  ]
+}

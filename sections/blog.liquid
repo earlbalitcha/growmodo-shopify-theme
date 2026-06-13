@@ -1,0 +1,159 @@
+{% comment %}
+  This section is used in the blog template to render the blog page listing all
+  articles within a blog.
+
+  https://shopify.dev/docs/storefronts/themes/architecture/templates/blog
+{% endcomment %}
+
+<div class="shopco-page-shell full-width">
+  <div class="shopco-page-shell__inner">
+    <h1 class="shopco-page-shell__title shopco-display-heading">{{ blog.title | escape }}</h1>
+
+    {% paginate blog.articles by 5 %}
+      <div class="shopco-blog-list">
+        {% for article in blog.articles %}
+          <article class="shopco-blog-article{% if article.image %} shopco-blog-article--with-image{% endif %}">
+            {% if article.image %}
+              <a class="shopco-blog-article__media" href="{{ article.url }}" tabindex="-1" aria-hidden="true">
+                {{
+                  article.image
+                  | image_url: width: 1000
+                  | image_tag:
+                    loading: 'lazy',
+                    class: 'shopco-blog-article__img',
+                    alt: article.image.alt | default: article.title,
+                    widths: '400, 600, 800, 1000',
+                    sizes: '(min-width: 990px) 40vw, 100vw'
+                }}
+              </a>
+            {% endif %}
+
+            <div class="shopco-blog-article__body">
+              <h2 class="shopco-blog-article__title">
+                {{ article.title | link_to: article.url }}
+              </h2>
+              {% assign date = article.published_at | time_tag: format: 'date' %}
+              <p class="shopco-blog-article__meta">{{ 'blog.article_metadata_html' | t: date: date, author: article.author }}</p>
+              {% if article.excerpt != blank %}
+                <p class="shopco-blog-article__excerpt">{{ article.excerpt }}</p>
+              {% endif %}
+            </div>
+          </article>
+        {% else %}
+          <p class="shopco-page-shell__lede shopco-blog-empty">{{ 'blog.empty' | t }}</p>
+        {% endfor %}
+      </div>
+
+      {% if paginate.pages > 1 %}
+        <nav class="shopco-blog-pagination" aria-label="{{ 'blog.pagination_aria' | t }}">
+          {{- paginate | default_pagination -}}
+        </nav>
+      {% endif %}
+    {% endpaginate %}
+  </div>
+</div>
+
+{% stylesheet %}
+  .shopco-blog-list {
+    display: grid;
+    gap: clamp(1.75rem, 4vw, 2.5rem);
+    margin-top: 0.5rem;
+  }
+
+  .shopco-blog-article {
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 1.1rem;
+    overflow: hidden;
+    background: #fafafa;
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 750px) {
+    .shopco-blog-article--with-image {
+      grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+      align-items: stretch;
+    }
+  }
+
+  .shopco-blog-article__media {
+    display: block;
+    background: #f0f0f0;
+    min-height: 12rem;
+  }
+
+  @media (min-width: 750px) {
+    .shopco-blog-article__media {
+      min-height: 100%;
+    }
+  }
+
+  .shopco-blog-article__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    min-height: 12rem;
+  }
+
+  @media (min-width: 750px) {
+    .shopco-blog-article__img {
+      min-height: 100%;
+    }
+  }
+
+  .shopco-blog-article__body {
+    padding: clamp(1.1rem, 3vw, 1.5rem);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .shopco-blog-article__title {
+    margin: 0;
+    font-size: clamp(1.15rem, 2.5vw, 1.45rem);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+  }
+
+  .shopco-blog-article__title a {
+    color: #000000;
+    text-decoration: none;
+  }
+
+  .shopco-blog-article__title a:hover {
+    text-decoration: underline;
+  }
+
+  .shopco-blog-article__meta {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #666666;
+  }
+
+  .shopco-blog-article__excerpt {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: #333333;
+  }
+
+  .shopco-blog-empty {
+    grid-column: 1 / -1;
+  }
+
+  .shopco-blog-pagination {
+    margin-top: clamp(1.5rem, 4vw, 2.25rem);
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.blog",
+  "tag": "section",
+  "class": "shopco-page-shell-section",
+  "settings": []
+}
+{% endschema %}
